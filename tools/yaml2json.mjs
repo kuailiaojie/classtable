@@ -29,12 +29,12 @@ function parseSimpleYaml(text) {
     const content = line.trimStart();
 
     // 列表项:任意缩进(`- key: value` 或单 `-`)
-    const listMatch = content.match(/^-\s*(.*)$/);
+    const listMatch = content.match(/^-(?:\s+(.*))?$/);
     if (listMatch) {
       current = {};
       items.push(current);
       itemIndent = indent;
-      const kv = parseKV(listMatch[1]);
+      const kv = parseKV(listMatch[1] ?? '');
       if (kv) current[kv[0]] = kv[1];
       continue;
     }
@@ -110,9 +110,8 @@ function unescapeChar(c) {
 
 // 1) root_index.yaml → index.json
 const rootIndexPath = path.join(warehouseDir, 'index', 'root_index.yaml');
-const schools = parseSimpleYaml(fs.readFileSync(rootIndexPath, 'utf8'));
+const indexedSchools = parseSimpleYaml(fs.readFileSync(rootIndexPath, 'utf8'));
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify({ schools }, null, 1), 'utf8');
 
 // 2) resources/<folder>/adapters.yaml → adapters.json(带 folder 字段)
 const resourcesDir = path.join(warehouseDir, 'resources');
@@ -125,26 +124,39 @@ for (const folder of fs.readdirSync(resourcesDir, { withFileTypes: true })) {
     adapters.push({ folder: folder.name, ...a });
   }
 }
+// Upstream sometimes keeps an indexed school after disabling its final adapter.
+// Such entries cannot be imported, so omit them from the client index.
+const activeFolders = new Set(adapters.map((adapter) => adapter.folder));
+const schools = indexedSchools.filter((school) => activeFolders.has(school.resource_folder));
+fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify({ schools }, null, 1), 'utf8');
 fs.writeFileSync(path.join(outDir, 'adapters.json'), JSON.stringify({ adapters }, null, 1), 'utf8');
 
-// 3) resources/<FOLDER>/*.js → app/src/main/assets/warehouse/resources/<FOLDER>/*.js
-//    assets 只放 .js(YAML 只留在 warehouse/ 源目录用于比对);先清空再镜像,
-//    以免上游删掉的学校脚本留在 assets 里,让 verify-warehouse 的「无未引用脚本」失败。
+// 3) Copy only scripts referenced by active adapters into app assets.
 const assetsResources = path.join(outDir, 'resources');
 fs.rmSync(assetsResources, { recursive: true, force: true });
-let scriptCount = 0;
-for (const folder of fs.readdirSync(resourcesDir, { withFileTypes: true })) {
-  if (!folder.isDirectory()) continue;
-  const srcFolder = path.join(resourcesDir, folder.name);
-  for (const entry of fs.readdirSync(srcFolder, { withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.js')) continue;
-    const destFolder = path.join(assetsResources, folder.name);
-    fs.mkdirSync(destFolder, { recursive: true });
-    fs.copyFileSync(path.join(srcFolder, entry.name), path.join(destFolder, entry.name));
-    scriptCount++;
-  }
+const copiedScripts = new Set();
+const resourcesRoot = `${path.resolve(resourcesDir)}${path.sep}`;
+const assetsRoot = `${path.resolve(assetsResources)}${path.sep}`;
+for (const adapter of adapters) {
+  if (!adapter.folder || !adapter.asset_js_path) continue;
+  const srcFolder = path.resolve(resourcesDir, adapter.folder);
+  const srcPath = path.resolve(srcFolder, adapter.asset_js_path);
+  const destPath = path.resolve(assetsResources, adapter.folder, adapter.asset_js_path);
+  if (
+    !srcFolder.startsWith(resourcesRoot) ||
+    !srcPath.startsWith(`${srcFolder}${path.sep}`) ||
+    !destPath.startsWith(assetsRoot) ||
+    !srcPath.endsWith('.js')
+  ) continue;
+  if (!fs.existsSync(srcPath) || !fs.statSync(srcPath).isFile()) continue;
+
+  const relative = `${adapter.folder}/${adapter.asset_js_path}`;
+  if (copiedScripts.has(relative)) continue;
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  fs.copyFileSync(srcPath, destPath);
+  copiedScripts.add(relative);
 }
-console.log(`scripts: ${scriptCount}`);
+console.log(`scripts: ${copiedScripts.size}`);
 
 console.log(`schools: ${schools.length}`);
 console.log(`adapters: ${adapters.length}`);

@@ -17,6 +17,12 @@ const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 const index = readJson(path.join(srcDir, 'index.json'));
 const adapters = readJson(path.join(srcDir, 'adapters.json'));
+const referencedScripts = new Set(
+  (adapters.adapters ?? [])
+    .filter((adapter) => adapter.folder && adapter.asset_js_path)
+    .map((adapter) => `${adapter.folder}/${adapter.asset_js_path}`),
+);
+const selfCheckFolders = new Set(['GLOBAL_TOOLS']);
 
 // resources/<folder>/<file>.js → { "<folder>/<file>": "<源码>" }
 const scripts = {};
@@ -26,12 +32,18 @@ function walk(dir, rel) {
     const relPath = rel ? `${rel}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
       walk(full, relPath);
-    } else if (entry.isFile() && entry.name.endsWith('.js')) {
+    } else if (entry.isFile() && entry.name.endsWith('.js') && referencedScripts.has(relPath)) {
       scripts[relPath] = fs.readFileSync(full, 'utf8');
     }
   }
 }
 walk(resDir, '');
+const missingScripts = [...referencedScripts].filter(
+  (script) => !Object.hasOwn(scripts, script) && !selfCheckFolders.has(script.split('/')[0]),
+);
+if (missingScripts.length > 0) {
+  throw new Error(`Missing adapter scripts: ${missingScripts.slice(0, 5).join(', ')}`);
+}
 
 const bundle = {
   schema: 1,
