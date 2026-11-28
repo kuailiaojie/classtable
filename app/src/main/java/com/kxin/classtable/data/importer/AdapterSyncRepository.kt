@@ -49,10 +49,24 @@ class AdapterSyncRepository @Inject constructor(
             val schools = bundle.optJSONArray("schools") ?: JSONArray()
             val adapters = bundle.optJSONArray("adapters") ?: JSONArray()
             val scripts = bundle.optJSONObject("scripts") ?: JSONObject()
-            if (schools.length() == 0 || adapters.length() == 0) {
+            if (schools.length() == 0 || adapters.length() == 0 || scripts.length() == 0) {
                 throw IOException("云端适配器数据为空")
             }
-            writeCache(schools, adapters, scripts)
+            val adapterWithMissingScript = (0 until adapters.length()).firstOrNull { index ->
+                val adapter = adapters.getJSONObject(index)
+                val folder = adapter.optString("folder")
+                val scriptPath = adapter.optString("asset_js_path")
+                folder.isBlank() ||
+                    scriptPath.isBlank() ||
+                    (!WarehouseIndex.SELF_CHECK_FOLDERS.contains(folder) &&
+                        !scripts.has("$folder/$scriptPath"))
+            }
+            if (adapterWithMissingScript != null) {
+                val adapter = adapters.getJSONObject(adapterWithMissingScript)
+                throw IOException(
+                    "云端适配器脚本缺失:${adapter.optString("folder")}/${adapter.optString("asset_js_path")}",
+                )
+            }
             val info = AdapterSyncInfo(
                 source = AdapterSource.SYNCED,
                 schoolCount = schools.length(),
@@ -61,7 +75,7 @@ class AdapterSyncRepository @Inject constructor(
                 syncedAt = System.currentTimeMillis(),
                 generatedAt = bundle.optString("generatedAt"),
             )
-            writeMeta(info)
+            writeCache(schools, adapters, scripts, info)
             info
         }
     }
@@ -79,7 +93,8 @@ class AdapterSyncRepository @Inject constructor(
         try {
             conn.requestMethod = "GET"
             conn.connectTimeout = 15_000
-            conn.readTimeout = 30_000
+            conn.readTimeout = 120_000
+            conn.instanceFollowRedirects = true
             conn.setRequestProperty("Accept", "application/json")
             val status = conn.responseCode
             if (status !in 200..299) throw IOException("同步失败(HTTP $status)")
@@ -91,37 +106,45 @@ class AdapterSyncRepository @Inject constructor(
     }
 
     /** 先写临时目录再整体替换,避免同步中断留下半新半旧的缓存。 */
-    private fun writeCache(schools: JSONArray, adapters: JSONArray, scripts: JSONObject) {
+    private fun writeCache(
+        schools: JSONArray,
+        adapters: JSONArray,
+        scripts: JSONObject,
+        info: AdapterSyncInfo,
+    ) {
         val tmp = File(context.filesDir, "${WarehouseIndex.CACHE_DIR}.tmp")
-        if (tmp.exists()) tmp.deleteRecursively()
-        tmp.mkdirs()
-        File(tmp, "index.json").writeText(
-            JSONObject().put("schools", schools).toString(),
-            Charsets.UTF_8,
-        )
-        File(tmp, "adapters.json").writeText(
-            JSONObject().put("adapters", adapters).toString(),
-            Charsets.UTF_8,
-        )
-        val resRoot = File(tmp, "resources")
-        val keys = scripts.keys()
-        while (keys.hasNext()) {
-            val key = keys.next()
-            if (key.contains("..")) continue
-            val target = File(resRoot, key)
-            target.parentFile?.mkdirs()
-            target.writeText(scripts.getString(key), Charsets.UTF_8)
+        val backup = File(context.filesDir, "${WarehouseIndex.CACHE_DIR}.bak")
+        if (tmp.exists() && !tmp.deleteRecursively()) {
+            throw IOException("无法清理临时适配器缓存")
         }
-        if (cacheRoot.exists()) cacheRoot.deleteRecursively()
-        if (!tmp.renameTo(cacheRoot)) {
-            tmp.copyRecursively(cacheRoot, overwrite = true)
-            tmp.deleteRecursively()
+        try {
+            if (!tmp.mkdirs()) throw IOException("无法创建临时适配器缓存")
+            File(tmp, "index.json").writeText(
+                JSONObject().put("schools", schools).toString(),
+                Charsets.UTF_8,
+            )
+            File(tmp, "adapters.json").writeText(
+                JSONObject().put("adapters", adapters).toString(),
+                Charsets.UTF_8,
+            )
+            val resRoot = File(tmp, "resources")
+            val keys = scripts.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                if (key.contains("..")) continue
+                val target = File(resRoot, key)
+                target.parentFile?.mkdirs()
+                target.writeText(scripts.getString(key), Charsets.UTF_8)
+            }
+            writeMeta(info, tmp)
+            replaceCacheDirectory(tmp, cacheRoot, backup)
+        } finally {
+            if (tmp.exists()) tmp.deleteRecursively()
         }
     }
 
-    private fun writeMeta(info: AdapterSyncInfo) {
-        cacheRoot.mkdirs()
-        metaFile.writeText(
+    private fun writeMeta(info: AdapterSyncInfo, directory: File) {
+        File(directory, "meta.json").writeText(
             JSONObject()
                 .put("schoolCount", info.schoolCount)
                 .put("adapterCount", info.adapterCount)
@@ -158,4 +181,28 @@ class AdapterSyncRepository @Inject constructor(
             generatedAt = "",
         )
     }
+}
+
+internal fun replaceCacheDirectory(staging: File, target: File, backup: File) {
+    if (backup.exists()) {
+        if (target.exists()) {
+            if (!backup.deleteRecursively()) throw IOException("无法清理旧适配器缓存")
+        } else if (!backup.renameTo(target)) {
+            throw IOException("无法恢复旧适配器缓存")
+        }
+    }
+
+    val hadTarget = target.exists()
+    if (hadTarget && !target.renameTo(backup)) {
+        throw IOException("无法备份当前适配器缓存")
+    }
+
+    if (!staging.renameTo(target)) {
+        if (hadTarget && !backup.renameTo(target)) {
+            throw IOException("新缓存替换失败，且旧缓存恢复失败")
+        }
+        throw IOException("无法启用新适配器缓存")
+    }
+
+    if (backup.exists()) backup.deleteRecursively()
 }
