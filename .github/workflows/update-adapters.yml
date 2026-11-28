@@ -47,30 +47,37 @@ jobs:
         with:
           node-version: "20"
 
-      # Gitee 镜像优先(国内源),失败再回退 GitHub
+      # Gitee 镜像优先(国内源),克隆失败时回退 GitHub
       - name: Fetch upstream warehouse
         run: |
           set -e
-          git clone --depth 1 https://gitee.com/XingHeYuZhuan-gh/shiguang_warehouse /tmp/shiguang \
-            || git clone --depth 1 https://github.com/XingHeYuZhuan/shiguang_warehouse /tmp/shiguang
+          if ! git clone --depth 1 https://gitee.com/XingHeYuZhuan-gh/shiguang_warehouse /tmp/shiguang; then
+            rm -rf /tmp/shiguang
+            git clone --depth 1 https://github.com/XingHeYuZhuan/shiguang_warehouse /tmp/shiguang
+          fi
 
-      # 整份镜像,而不是叠加:上游删掉的学校也要跟着从本地快照里消失
-      - name: Apply upstream snapshot
+      # 整份镜像后先验证。Gitee 有时落后于 GitHub 并包含不完整字段,验证失败就改用 GitHub。
+      # 验证通过后才生成发布 bundle,坏快照不会进入提交或 Netlify 产物。
+      - name: Apply and validate upstream snapshot
         run: |
           set -e
-          rm -rf warehouse/resources
-          mkdir -p warehouse/resources warehouse/index
-          cp -r /tmp/shiguang/resources/* warehouse/resources/
-          cp /tmp/shiguang/index/root_index.yaml warehouse/index/
-          cp /tmp/shiguang/README.md /tmp/shiguang/LICENSE warehouse/
+          apply_snapshot() {
+            rm -rf warehouse/resources || return 1
+            mkdir -p warehouse/resources warehouse/index || return 1
+            cp -r "$1"/resources/* warehouse/resources/ || return 1
+            cp "$1"/index/root_index.yaml warehouse/index/ || return 1
+            cp "$1"/README.md "$1"/LICENSE warehouse/ || return 1
+            node tools/yaml2json.mjs || return 1
+            node tools/verify-warehouse.mjs || return 1
+          }
 
-      # yaml2json 会一并把适配脚本镜像进 assets;verify 失败即停,不提交
-      - name: Regenerate compiled data
-        run: |
-          set -e
-          node tools/yaml2json.mjs
+          if ! apply_snapshot /tmp/shiguang; then
+            echo "::warning::Primary upstream snapshot failed validation; retrying from GitHub"
+            rm -rf /tmp/shiguang
+            git clone --depth 1 https://github.com/XingHeYuZhuan/shiguang_warehouse /tmp/shiguang
+            apply_snapshot /tmp/shiguang
+          fi
           node tools/build-netlify.mjs
-          node tools/verify-warehouse.mjs
 
       - name: Commit and push if changed
         run: |
