@@ -441,6 +441,16 @@
    "description": "通过融合课表适配研究生"
   },
   {
+   "folder": "CWNU",
+   "adapter_id": "CWNU",
+   "adapter_name": "西华师范大学教务系统",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "cwnu.js",
+   "import_url": "https://jwxt.cwnu.edu.cn/student/sso/login?service=https%3A%2F%2Fjwxt.cwnu.edu.cn%2Fstudent%2Ffor-std%2Fcourse-table",
+   "maintainer": "Smoggy Ting",
+   "description": "打开课程表页面必须先登录信息门户再进入教务系统打开课表，而不能直接打开教务系统。教务系统和信息门户密码不一样"
+  },
+  {
    "folder": "CWXU",
    "adapter_id": "CWXU_01",
    "adapter_name": "无锡学院教务系统",
@@ -461,6 +471,16 @@
    "description": "常州机电职业技术学院教务系统适配，采用新版Webapp(校内通)入口，统一身份认证后进入教务系统执行导入。"
   },
   {
+   "folder": "DJTU",
+   "adapter_id": "DJTU_01",
+   "adapter_name": "大连交通大学综合教务",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "djtu_01.js",
+   "import_url": "http://jw.djtu.edu.cn/academic/common/security/affairLogin.jsp",
+   "maintainer": "LoreHan64",
+   "description": "大连交通大学综合教务管理系统（沙河口、旅顺口两校区作息不同，导入时可选择校区）。登录后点击执行导入，自动读取课程安排与作息时间，也可指定其它学年学期导入。"
+  },
+  {
    "folder": "DLMU",
    "adapter_id": "DLMU_01",
    "adapter_name": "大连海事大学教务",
@@ -469,6 +489,16 @@
    "import_url": "http://jw.xpaas.dlmu.edu.cn/eams",
    "maintainer": "whynusn",
    "description": "大连海事大学适配教务，可能与`海大在线`中课程不一致"
+  },
+  {
+   "folder": "DLNU",
+   "adapter_id": "DLNU_01",
+   "adapter_name": "大连民族大学教务系统",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "dlnu.js",
+   "import_url": "http://jwyd.dlnu.edu.cn/sjd/#/login",
+   "maintainer": "ZGxudQ",
+   "description": "登录后可选择学期和校区，导入整学期课程、实际课程钟点及可获取的开学日期。"
   },
   {
    "folder": "DLU",
@@ -581,6 +611,16 @@
    "description": "佛山大学强智教务系统适配，支持课程表导入，需要校园网访问"
   },
   {
+   "folder": "FSPT",
+   "adapter_id": "FSPT_01",
+   "adapter_name": "佛山职业技术学院综合教务（强智）",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "fspt_01.js",
+   "import_url": "https://jwgl.fspt.edu.cn/",
+   "maintainer": "SomeoneChen",
+   "description": "适配佛山职业技术学院强智教务系统，登录教务系统后直接点击导入，选择学期即可导入课表，支持获取开学日期，已内置作息时间（如学校调整请提交issues或PR）"
+  },
+  {
    "folder": "FVTI",
    "adapter_id": "FVTI_01",
    "adapter_name": "福州职业技术大学",
@@ -589,6 +629,16 @@
    "import_url": "https://jw.webvpn.fvti.cn/Framework/lyssoNew/login.php",
    "maintainer": "Panda君",
    "description": "登录教务系统后直接点导入即可；自动抓取周课表并导入课程、作息时间与开学日期，实测正常使用，如有问题请提issues。"
+  },
+  {
+   "folder": "FZACC",
+   "adapter_id": "FZACC_01",
+   "adapter_name": "福州英华职业学院",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "fzacc_01.js",
+   "import_url": "https://jwxt.fzacc.com/fzyhjw/",
+   "maintainer": "Panda君",
+   "description": "登录教务系统后直接点击“导入”即可，自动识别当前学期；如遇问题请提 issues"
   },
   {
    "folder": "GDCP",
@@ -609,6 +659,16 @@
    "import_url": "https://jw.gdcp.edu.cn/",
    "maintainer": "Haooz",
    "description": "登录教务系统后，选择学期后直接执行导入，按教学楼自动判定校区"
+  },
+  {
+   "folder": "GDCP",
+   "adapter_id": "GDCP_03",
+   "adapter_name": "广东交通职业技术学院强智教务",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "gdcp_03.js",
+   "import_url": "https://jw.gdcp.edu.cn/",
+   "maintainer": "星河欲转",
+   "description": "|"
   },
   {
    "folder": "GDIPU",
@@ -687,8 +747,8 @@
    "category": "BACHELOR_AND_ASSOCIATE",
    "asset_js_path": "gdpu_01.js",
    "import_url": "https://webvpn.gdpu.edu.cn/https/77726476706e69737468656265737421f3f652d220347845300d8db9d6562d/lyuapServer/login?service=https%3A%2F%2Fjwsys.gdpu.edu.cn%2Fsso%2Flyiotlogin",
-   "maintainer": "星河欲转",
-   "description": "广东药科大学适配教务,支持多校区时间,非本校开发者适配如果有误建议提交issues"
+   "maintainer": "morangsu",
+   "description": "GDPU本校维护，登录本科教务系统后停留在任意页面即可导入，支持选择学年学期，自动获取开学日期与作息时间"
   },
   {
    "folder": "GDUST",
@@ -839,6 +899,16 @@
    "import_url": "https://cas.gxmu.edu.cn/lyuapServer/login",
    "maintainer": "Haooz",
    "description": "广西医科大学智慧教务系统课表导入，登录门户站点以后，进入教务系统，直接点击导入即可"
+  },
+  {
+   "folder": "GXSTNU",
+   "adapter_id": "GXSTNU_01",
+   "adapter_name": "广西科技师范学院强智教务",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "gxstnu_01.js",
+   "import_url": "https://jw.gxstnu.edu.cn/jsxsd/",
+   "maintainer": "CikeSeven",
+   "description": "广西科技师范学院强智教务（强智2020后版本）课表导入，登录教务系统后直接点击导入，可选择学期，支持获取开学日期与总周数"
   },
   {
    "folder": "GZHMU",
@@ -1019,16 +1089,6 @@
    "import_url": "https://hbuas.jw.chaoxing.com/admin/login",
    "maintainer": "salt-fishes",
    "description": "湖北文理学院超星教务适配，自动识别当前学期与校区，自动导入课程、作息时间与开学日期，支持账密登录与学习通扫码登录"
-  },
-  {
-   "folder": "HBUE",
-   "adapter_id": "HBUE_01",
-   "adapter_name": "湖北经济学院教务系统",
-   "category": "BACHELOR_AND_ASSOCIATE",
-   "asset_js_path": "school.js",
-   "import_url": "https://jwxt.hbue.edu.cn/xtgl/login_slogin.html",
-   "maintainer": "xjy1mzh",
-   "description": "湖北经济学院正方教务（接口式适配），登录后点击开始导入，支持选择学年学期、自动获取开学日期与作息时间，无需进入课表页面"
   },
   {
    "folder": "HEBAU",
@@ -1371,6 +1431,16 @@
    "description": "河南城建学院本科超星教务适配。登录并打开个人课表后执行，支持选择学期和校区；尝试读取作息时间与开学日期。"
   },
   {
+   "folder": "HUWAI",
+   "adapter_id": "HUWAI",
+   "adapter_name": "湖南外国语职业学院教务系统",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "huwai.js",
+   "import_url": "https://jw.huwai.edu.cn:8010/jwglxt/xtgl/login_slogin.html",
+   "maintainer": "Haooz",
+   "description": "湖南外国语职业学院课表导入，请先登录教务系统，导入时选择学年学期，自动读取开学日期与作息时间。"
+  },
+  {
    "folder": "HYNU",
    "adapter_id": "HYNU_01",
    "adapter_name": "衡阳师范学院强智适配",
@@ -1469,6 +1539,16 @@
    "import_url": "https://vpn.jlu.edu.cn/login",
    "maintainer": "Leimeng52mc",
    "description": "网页版 VPN（WebVPN）入口，与直连入口共用同一份适配脚本。登录 WebVPN 后打开(新)教务管理系统，定位到我的课表页面，点击导出按钮即可导出课表数据。\n该入口通常仅在校外网络可用（校内访问异常），校内请使用直连入口。"
+  },
+  {
+   "folder": "JLUCT",
+   "adapter_id": "JLUCT_01",
+   "adapter_name": "吉林化工大学乘方教务",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "jluct_01.js",
+   "import_url": "https://jwxt.jluct.edu.cn/",
+   "maintainer": "星河欲转",
+   "description": "|"
   },
   {
    "folder": "JNGCXY",
@@ -1599,6 +1679,26 @@
    "import_url": "https://cas.ksu.edu.cn/cas/login?service=https://jwnet.ksu.edu.cn/sso/ddlogin",
    "maintainer": "星河欲转",
    "description": "喀什大学适配教务,非本校开发者适配如果有误建议提交issues"
+  },
+  {
+   "folder": "KUST",
+   "adapter_id": "KUST_01",
+   "adapter_name": "昆明理工大学（呈贡校区）",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "kust.js",
+   "import_url": "https://jwctsp.kust.edu.cn/integration/for-std/course-table",
+   "maintainer": "ZGxudQ",
+   "description": "登录呈贡校区教务系统后选择学期，导入已发布的整学期课表和节次作息。"
+  },
+  {
+   "folder": "KUST",
+   "adapter_id": "KUST_02",
+   "adapter_name": "昆明理工大学（迎新校区）",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "kust.js",
+   "import_url": "https://cityjw.kust.edu.cn/integration/for-std/course-table",
+   "maintainer": "ZGxudQ",
+   "description": "登录城市学院教务系统后选择学期，导入已发布的整学期课表和节次作息。"
   },
   {
    "folder": "LCUDCC",
@@ -1766,7 +1866,7 @@
    "adapter_name": "东北林业大学本部本科生院",
    "category": "BACHELOR_AND_ASSOCIATE",
    "asset_js_path": "nefu.js",
-   "import_url": "https://jwxt.nefu.edu.cn/jsxsd/",
+   "import_url": "https://jwxt-443.webvpn.nefu.edu.cn/",
    "maintainer": "Chr0n0stasis",
    "description": "本部本科个人课表。登录后选择学期导入，保留原有作息和学期设置。"
   },
@@ -1921,6 +2021,16 @@
    "description": "西北工业大学本科教务系统适配，请先登录翱翔门户，手动点击进入翱翔教务后执行脚本自动获取课程信息"
   },
   {
+   "folder": "NYIST",
+   "adapter_id": "NYIST_01",
+   "adapter_name": "南阳理工学院教务系统",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "nyist.js",
+   "import_url": "https://cas.nyist.edu.cn/cas/login?service=https%3A%2F%2Fngjw.nyist.edu.cn%2Fadmin%2Fcaslogin",
+   "maintainer": "阿巴怪",
+   "description": "南阳理工学院超星教务(ngjw.nyist.edu.cn)，统一身份认证登录后执行导入\n登录后选学期即可导入，自动读取作息时间与开学日期，支持合并连续节次与单双周"
+  },
+  {
    "folder": "NYNU",
    "adapter_id": "NYNU_01",
    "adapter_name": "南阳师范学院教务系统",
@@ -1989,6 +2099,16 @@
    "import_url": "http://one.qhnu.edu.cn/default/portal/index.jsp",
    "maintainer": "shixiaogaoya",
    "description": "完成统一身份认证并进入研究生教务系统后执行导入，在弹窗中选择目标学期。"
+  },
+  {
+   "folder": "QJNU",
+   "adapter_id": "QJNU_01",
+   "adapter_name": "曲靖师范学院教务系统",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "qjnu.js",
+   "import_url": "https://jw.qjnu.edu.cn/jwapp/sys/emaphome/portal/index.do",
+   "maintainer": "ZGxudQ",
+   "description": "登录后打开「我的课表」，选择学期导入课程、节次作息及可获取的校历。"
   },
   {
    "folder": "QQHRIT",
@@ -2411,6 +2531,16 @@
    "description": "天津农学院树维教务适配，登录后直接点击导入,无视可能出现的显示异常,非本校开发者适配如果有误建议提交issues"
   },
   {
+   "folder": "TJUT",
+   "adapter_id": "TJUT_01",
+   "adapter_name": "天津理工大学金智教务",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "tjut_01.js",
+   "import_url": "https://authserver.tjut.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.tjut.edu.cn%2Fjwapp%2Fsys%2Fhomeapp%2Fhome%2Findex.html",
+   "maintainer": "星河欲转",
+   "description": "|"
+  },
+  {
    "folder": "TONGJI",
    "adapter_id": "TONGJI_01",
    "adapter_name": "同济大学 1 系统",
@@ -2601,6 +2731,16 @@
    "description": "武汉理工大学金智教务,支持自动获取开学日期,非本校开发者适配如果有误建议提交issues"
   },
   {
+   "folder": "WIT",
+   "adapter_id": "WIT_01",
+   "adapter_name": "武汉工程大学强智教务",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "wit_01.js",
+   "import_url": "http://jwxt.wit.edu.cn/jsxsd/",
+   "maintainer": "imzihuailin",
+   "description": "登录教务后选择学期导入本科课表，自动设置教学周历和学校作息，请在 App 内核对；无具体时间的备注课程需手动添加。"
+  },
+  {
    "folder": "WUST",
    "adapter_id": "WUST_01",
    "adapter_name": "武汉科技大学教务系统",
@@ -2609,6 +2749,16 @@
    "import_url": "https://bkjx.wust.edu.cn/jsxsd/framework/xsMain.jsp",
    "maintainer": "xsddszrc",
    "description": "用于武汉科技大学教务系统的课程表导入"
+  },
+  {
+   "folder": "WYNU",
+   "adapter_id": "WYNU_01",
+   "adapter_name": "滇西科技师范学院教务系统",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "wynu.js",
+   "import_url": "https://ciap.wynu.edu.cn/authserver/login?service=https%3A%2F%2Fehall.wynu.edu.cn%2Flogin%3Fservice%3Dhttps%3A%2F%2Fehall.wynu.edu.cn%2Fnew%2Findex.html",
+   "maintainer": "ZGxudQ",
+   "description": "切换到电脑模式（桌面版）后登录打开「我的课表」，选择学期导入课程、节次作息和可获取的学期设置。"
   },
   {
    "folder": "WZZY",
@@ -2637,7 +2787,7 @@
    "category": "BACHELOR_AND_ASSOCIATE",
    "asset_js_path": "xauat.js",
    "import_url": "https://swjw.xauat.edu.cn/student/login/",
-   "maintainer": "Alph4rc",
+   "maintainer": "Alph4rc,ZionPu",
    "description": "西安建筑科技大学教务系统适配，请先登录统一身份认证，手动点击进入教务系统后执行脚本自动获取课程信息"
   },
   {

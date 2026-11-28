@@ -108,6 +108,11 @@ schools:
     initial: "Y"
     resource_folder: "YNUFE"
 
+  - id: "KUST"
+    name: "昆明理工大学"
+    initial: "K"
+    resource_folder: "KUST"
+
   - id: "HNSF"
     name: "河南师范大学"
     initial: "H"
@@ -227,6 +232,11 @@ schools:
     name: "福州职业技术大学"
     initial: "F"
     resource_folder: "FVTI"
+
+  - id: "FZACC"
+    name: "福州英华职业学院"
+    initial: "F"
+    resource_folder: "FZACC"
 
   - id: "FOSU"
     name: "佛山大学"
@@ -517,6 +527,16 @@ schools:
     name: "大连大学"
     initial: "D"
     resource_folder: "DLU"
+
+  - id: "DLNU"
+    name: "大连民族大学"
+    initial: "D"
+    resource_folder: "DLNU"
+
+  - id: "DJTU"
+    name: "大连交通大学"
+    initial: "D"
+    resource_folder: "DJTU"
 
   - id: "HBMU"
     name: "湖北医药学院"
@@ -1038,6 +1058,11 @@ schools:
     initial: "N"
     resource_folder: "NYNU"
 
+  - id: "NYIST"
+    name: "南阳理工学院"
+    initial: "N"
+    resource_folder: "NYIST"
+
   - id: "NCHU"
     name: "南昌航空大学"
     initial: "N"
@@ -1137,6 +1162,16 @@ schools:
     name: "曲阜师范大学"
     initial: "Q"
     resource_folder: "QFNU"
+
+  - id: "QJNU"
+    name: "曲靖师范学院"
+    initial: "Q"
+    resource_folder: "QJNU"
+
+  - id: "WYNU"
+    name: "滇西科技师范学院"
+    initial: "D"
+    resource_folder: "WYNU"
 
   - id: "SCEMI"
     name: "四川机电职业技术学院"
@@ -1362,3 +1397,38 @@ schools:
     name: "电子科技大学中山学院"
     initial: "Z"
     resource_folder: "ZSC"
+
+  - id: "WIT"
+    name: "武汉工程大学"
+    initial: "W"
+    resource_folder: "WIT"
+
+  - id: "GXSTNU"
+    name: "广西科技师范学院"
+    initial: "G"
+    resource_folder: "GXSTNU"
+
+  - id: "HUWAI"
+    name: "湖南外国语职业学院"
+    initial: "H"
+    resource_folder: "HUWAI"
+
+  - id: "FSPT"
+    name: "佛山职业技术学院"
+    initial: "F"
+    resource_folder: "FSPT"
+
+  - id: "JLUCT"
+    name: "吉林化工大学"
+    initial: "J"
+    resource_folder: "JLUCT"
+
+  - id: "TJUT"
+    name: "天津理工大学"
+    initial: "T"
+    resource_folder: "TJUT"    
+
+  - id: "CWNU"
+    name: "西华师范大学"
+    initial: "X"
+    resource_folder: "CWNU"
