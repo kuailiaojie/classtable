@@ -32,25 +32,31 @@ class AdapterSyncViewModel @Inject constructor(
     fun sync() = viewModelScope.launch {
         _busy.value = true
         _message.value = null
-        repository.sync()
-            .onSuccess {
-                _info.value = it
-                _message.value = "同步完成:${it.schoolCount} 所学校 / ${it.adapterCount} 个识别方案"
-            }
-            .onFailure { _message.value = "同步失败:${it.message ?: "未知错误"}" }
-        _busy.value = false
+        try {
+            repository.sync()
+                .onSuccess {
+                    _info.value = it
+                    _message.value = "同步完成:${it.schoolCount} 所学校 / ${it.adapterCount} 个识别方案"
+                }
+                .onFailure { _message.value = "同步失败:${it.message ?: "未知错误"}" }
+        } finally {
+            _busy.value = false
+        }
     }
 
     fun clear() = viewModelScope.launch {
         _busy.value = true
         _message.value = null
-        repository.clear()
-            .onSuccess {
-                _info.value = it
-                _message.value = "已恢复内置方案"
-            }
-            .onFailure { _message.value = "操作失败:${it.message ?: "未知错误"}" }
-        _busy.value = false
+        try {
+            repository.clear()
+                .onSuccess {
+                    _info.value = it
+                    _message.value = "已恢复内置方案"
+                }
+                .onFailure { _message.value = "操作失败:${it.message ?: "未知错误"}" }
+        } finally {
+            _busy.value = false
+        }
     }
 
     fun consumeMessage() {
