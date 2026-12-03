@@ -951,6 +951,16 @@
    "description": "适用于广州航海学院本科教务系统一键导入"
   },
   {
+   "folder": "GZPYP",
+   "adapter_id": "gzpyp_01",
+   "adapter_name": "广州职业技术大学（强智）",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "gzpyp.js",
+   "import_url": "https://jiaowu.gzpyp.edu.cn/jsxsd/",
+   "maintainer": "HHEENNGG",
+   "description": "登录教务系统后，一键导入本学期课程表：课程、教师、教室、周次与上课节次，并自动套用学校作息时间。"
+  },
+  {
    "folder": "GZST",
    "adapter_id": "GZST",
    "adapter_name": "广州松田职业学院教务",
