@@ -211,11 +211,11 @@
    "description": "登录后需要点击进入教务系统才可以导入，重庆城市科技学院强智适配，"
   },
   {
-   "folder": "CQEPC",
-   "adapter_id": "CQEPC_01",
+   "folder": "CQHT",
+   "adapter_id": "CQHT_01",
    "adapter_name": "重庆航天职业技术学院教务",
    "category": "BACHELOR_AND_ASSOCIATE",
-   "asset_js_path": "cqepc.js",
+   "asset_js_path": "cqht.js",
    "import_url": "http://jw.cqepc.cn/",
    "maintainer": "yang01",
    "description": "重庆航天职业技术学院教务，请登录"
@@ -3009,6 +3009,16 @@
    "import_url": "http://zfjw.gingkoc.edu.cn/xtgl/login_slogin.html",
    "maintainer": "Xuan-Xuann",
    "description": "适配成都银杏酒店管理学院智慧教务系统。使用须知：请先登录再进入个人课表查询界面，然后按照流程即可导入当前课表。请注意！暂不适配调课补课，请及时关注教务系统按时修改"
+  },
+  {
+   "folder": "YZPC",
+   "adapter_id": "YZPC_01",
+   "adapter_name": "扬州职业技术大学教务系统",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "yzpc.js",
+   "import_url": "https://jw.yzpc.edu.cn/eams/localLogin.action",
+   "maintainer": "LunaShiori",
+   "description": "登录页默认进入「平台登录」（统一身份认证）入口，本校手机端用统一身份认证登录更稳定；登录后点「执行导入」即可，无需手动打开课表页面。自动识别瘦西湖/高邮湖校区作息、支持选择学期、同步开学日期与总周数，并还原崇思楼第 3-5 节的特殊上下课时间；停课记录会自动跳过。"
   },
   {
    "folder": "YZU",
