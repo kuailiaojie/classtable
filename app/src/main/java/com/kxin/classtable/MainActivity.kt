@@ -64,7 +64,7 @@ import com.kxin.classtable.design.YohakuDimens
 import com.kxin.classtable.design.YohakuNavRail
 import com.kxin.classtable.design.YohakuDialog
 import com.kxin.classtable.design.YohakuDialogAction
-import com.kxin.classtable.design.YohakuTheme
+import com.kxin.classtable.ui.ClasstableTheme
 import com.kxin.classtable.design.YohakuMotion
 import com.kxin.classtable.design.YohakuType
 import com.kxin.classtable.design.accentColor
@@ -108,7 +108,7 @@ import com.kxin.classtable.ui.settings.UpdateState
 import com.kxin.classtable.ui.settings.UpdateViewModel
 import com.kxin.classtable.ui.settings.WidgetSettingsScreen
 import com.kxin.classtable.ui.timetable.TimetableScreen
-import com.kxin.classtable.ui.SplashOverlay
+import com.kxin.classtable.design.SplashOverlay
 import com.kxin.classtable.ui.yuketang.RainClassroomScreen
 import com.kxin.classtable.ui.yuketang.YuketangBindScreen
 import com.kxin.classtable.ui.yuketang.YuketangLoginScreen
@@ -150,7 +150,7 @@ fun ClasstableRoot(
         ThemeMode.DARK -> true
     }
 
-    YohakuTheme(
+    ClasstableTheme(
         darkTheme = dark,
         accent = accentColor(settings.accentHex),
         courseScheme = courseScheme,
@@ -451,7 +451,13 @@ fun ClasstableRoot(
                     },
                 )
             }
-            if (splashEnabled) SplashOverlay(onExitStart = { splashExiting = true })
+            if (splashEnabled) {
+                SplashOverlay(
+                    title = "余课",
+                    tagline = "把每一天，留一点余白",
+                    onExitStart = { splashExiting = true },
+                )
+            }
             // 启动静默检查更新(24h 节流);有新版弹非阻断提示
             var updateAutoChecked by rememberSaveable { mutableStateOf(false) }
             LaunchedEffect(Unit) {

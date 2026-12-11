@@ -43,7 +43,7 @@ import com.kxin.classtable.design.YohakuDimens
 import com.kxin.classtable.design.YohakuMotion
 import com.kxin.classtable.design.YohakuType
 import com.kxin.classtable.design.motionTimeline
-import com.kxin.classtable.ui.BrandMark
+import com.kxin.classtable.design.BrandMark
 import kotlinx.coroutines.launch
 
 /**

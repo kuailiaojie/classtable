@@ -1,0 +1,3 @@
+[submodule "yohaku"]
+	path = yohaku
+	url = https://github.com/kuailiaojie/Yohaku.git
