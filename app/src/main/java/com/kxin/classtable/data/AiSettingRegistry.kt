@@ -1,6 +1,6 @@
 package com.kxin.classtable.data
 
-import com.kxin.classtable.design.AccentOptions
+import com.kxin.classtable.domain.Defaults
 import com.kxin.classtable.domain.Schedule
 import com.kxin.classtable.domain.enumOrDefault
 import com.kxin.classtable.domain.model.AppSettings
@@ -32,7 +32,7 @@ object AiSettingRegistry {
         val apply: suspend (SettingsRepository, String) -> Unit,
     )
 
-    private val accentAliases: Map<String, String> = AccentOptions.associate { it.first to it.second }
+    private val accentAliases: Map<String, String> = Defaults.accentOptions.associate { it.first to it.second }
 
     val entries: List<Entry> = listOf(
         Entry(
@@ -44,7 +44,7 @@ object AiSettingRegistry {
         ),
         Entry(
             key = "ACCENT", label = "强调色", kind = Kind.CHOICE,
-            choices = AccentOptions.map { it.second },
+            choices = Defaults.accentOptions.map { it.second },
             aliases = accentAliases,
             current = { it.accentHex },
             apply = { r, v -> r.setAccent(v) },

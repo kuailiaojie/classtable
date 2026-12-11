@@ -314,9 +314,7 @@ internal fun WeekGrid(
                     val laneW = colW / used
                     blocks.forEachIndexed { blockIdx, block ->
                         key(day, block.course.id, block.top) {
-                            val courseEndMin = block.course.customEndMinute
-                                ?: periods.getOrNull(block.course.endPeriod - 1)?.end
-                                ?: 0
+                            val courseEndMin = Schedule.courseEndMinute(block.course, periods) ?: 0
                             val isPast = showNowLine && day == today && courseEndMin < nowMinute
                             CourseBlock(
                                 course = block.course,

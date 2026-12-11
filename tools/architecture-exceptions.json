@@ -1,0 +1,64 @@
+{
+  "exceptions": [
+    {
+      "file": "data/FcmMessagingService.kt",
+      "target": "com.kxin.classtable.notify.ReminderPlanner",
+      "reason": "FCM 唤醒入口通过 Hilt entry point 恢复提醒；保留现有进程恢复路径。"
+    },
+    {
+      "file": "notify/AgendaNotifier.kt",
+      "target": "com.kxin.classtable.MainActivity",
+      "reason": "系统 PendingIntent 返回应用导航入口，不是构造 Activity 对象。"
+    },
+    {
+      "file": "notify/CourseNotifier.kt",
+      "target": "com.kxin.classtable.MainActivity",
+      "reason": "课程通知点击返回应用入口，组件名是既有安装契约。"
+    },
+    {
+      "file": "notify/PushNotifier.kt",
+      "target": "com.kxin.classtable.MainActivity",
+      "reason": "推送点击进入现有导航根，避免为 Intent 再加转发层。"
+    },
+    {
+      "file": "data/FcmMessagingService.kt",
+      "target": "com.kxin.classtable.notify.CourseNotifier",
+      "reason": "已注册的 Android FCM Service 适配通知通道；后续移动必须保留清单组件契约。"
+    },
+    {
+      "file": "data/FcmMessagingService.kt",
+      "target": "com.kxin.classtable.notify.PushNotifier",
+      "reason": "FCM Service 的推送通知适配；不允许普通仓库依赖通知实现。"
+    },
+    {
+      "file": "data/UpdateCheckWorker.kt",
+      "target": "com.kxin.classtable.notify.PushNotifier",
+      "reason": "已持久化 Worker 名称承担后台更新通知；不是数据仓库依赖。"
+    },
+    {
+      "file": "data/yuketang/AnnouncementCheckWorker.kt",
+      "target": "com.kxin.classtable.notify.PushNotifier",
+      "reason": "后台公告 Worker 的系统通知适配；Worker 名称需兼容存量任务。"
+    },
+    {
+      "file": "data/SettingsRepository.kt",
+      "target": "com.kxin.classtable.icon.AppIcon",
+      "reason": "设置写入按真实 launcher 图标目录限制序号；不能复制图标数量常量。"
+    },
+    {
+      "file": "data/TimetableImageExporter.kt",
+      "target": "com.kxin.classtable.design.CoursePalette",
+      "reason": "Canvas 图片导出是渲染适配器，需与屏幕使用同一课程配色。"
+    },
+    {
+      "file": "data/local/AnnouncementEntity.kt",
+      "target": "com.kxin.classtable.data.yuketang.YuketangAnnouncement",
+      "reason": "现有缓存 entity 工厂接受雨课堂 DTO；后续把映射移到适配层时删除此例外。"
+    },
+    {
+      "file": "ui/yuketang/YuketangBindScreen.kt",
+      "target": "com.kxin.classtable.data.local.YuketangBindingEntity",
+      "reason": "现有绑定屏幕直接构造本地绑定 entity；后续为绑定定义领域输入后整批迁移。"
+    }
+  ]
+}

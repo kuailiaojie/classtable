@@ -13,7 +13,11 @@
 
 ---
 
-## 阶段进度总览 (Roadmap Milestones - 最新发布版本 3.14.0 / 100)
+## 阶段进度总览 (Roadmap Milestones - 本阶段版本 3.14.1 / 101)
+
+- [ ] **Phase 19: 架构治理收尾（3.14.1 / 101）**：迁移旧隔离分支治理变更，不含受保护基线；复核、构建/测试/lint、PR 见 [架构收尾记录](architecture/completion.md)。
+- [ ] **Phase 20: Compose UI 独立库（计划 3.15.0 / 102）**：仅新建 `kuailiaojie/classtable-ui`，app 单向依赖纯 UI 库。
+- [ ] **Phase 21: 主仓库适度清理（计划 3.15.1 / 103）**：清除死配置/重复入口，更新目录与开发说明，不再额外拆仓。
 
 - [x] **Phase 1: 周次快速选择网格面板 (Week Quick Picker)**
   - 目标：点击课表顶栏「第 N 周」弹出 1~N 周的网格选择器，支持直观展示当前周、周日期区间与课程密度，点击 1-tap 快速跳周。

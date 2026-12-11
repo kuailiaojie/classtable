@@ -55,8 +55,24 @@ permissions:
   contents: read
 
 jobs:
+  architecture:
+    name: Architecture contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Architecture and warehouse checks
+        run: npm run check
+
   build:
     name: Build APK
+    needs: architecture
     runs-on: ubuntu-latest
 
     steps:
@@ -85,6 +101,9 @@ jobs:
       # 静态检查门禁:lint 发现 error 即失败(与本地 `./gradlew lintDebug` 同一套规则)。
       - name: Lint
         run: ./gradlew lintDebug --no-daemon --stacktrace
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
 
       - name: Prepare release keystore (optional)
         shell: bash

@@ -153,12 +153,8 @@ internal fun DayList(
 
     val scheduled = remember(dayCourses, periods) {
         dayCourses.mapNotNull { course ->
-            val s = course.customStartMinute
-                ?: periods.getOrNull(course.startPeriod - 1)?.start
-                ?: return@mapNotNull null
-            val e = course.customEndMinute
-                ?: periods.getOrNull(course.endPeriod - 1)?.end
-                ?: return@mapNotNull null
+            val s = Schedule.courseStartMinute(course, periods) ?: return@mapNotNull null
+            val e = Schedule.courseEndMinute(course, periods) ?: return@mapNotNull null
             Triple(course, s, e)
         }.sortedBy { it.second }
     }

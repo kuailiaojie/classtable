@@ -1,6 +1,7 @@
 package com.kxin.classtable.domain
 
 import com.kxin.classtable.domain.model.Course
+import com.kxin.classtable.domain.model.WeekType
 
 /**
  * 课程冲突信息:与哪门课冲突、冲突的星期、重叠的周次集合与说明文案。
@@ -44,7 +45,7 @@ object CourseConflicts {
             if (commonWeeks.isEmpty()) continue
 
             val daysText = commonDays.joinToString("、") { Course.weekdayName(it) }
-            val weeksText = formatWeeksCompact(commonWeeks)
+            val weeksText = WeekSpec.text(WeekType.CUSTOM, commonWeeks.first(), commonWeeks.last(), commonWeeks)
             val desc = "$daysText · $weeksText 与《${other.name}》时间重合"
             conflicts.add(
                 CourseConflict(
@@ -58,16 +59,4 @@ object CourseConflicts {
         return conflicts
     }
 
-    private fun formatWeeksCompact(weeks: List<Int>): String {
-        if (weeks.isEmpty()) return ""
-        val parts = mutableListOf<String>()
-        var i = 0
-        while (i < weeks.size) {
-            var j = i
-            while (j + 1 < weeks.size && weeks[j + 1] == weeks[j] + 1) j++
-            parts += if (j > i) "${weeks[i]}-${weeks[j]}" else "${weeks[i]}"
-            i = j + 1
-        }
-        return "第" + parts.joinToString(",") + "周"
-    }
 }

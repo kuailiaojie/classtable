@@ -1,4 +1,4 @@
-// 校验内置适配器数据(assets/warehouse)是否自洽。
+// 校验生成的适配器索引与唯一脚本源 warehouse/resources 是否自洽。
 // 用法: node tools/verify-warehouse.mjs
 //
 // 检查项:
@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const assets = path.join(root, 'app/src/main/assets/warehouse');
+const resources = path.join(root, 'warehouse/resources');
 
 /** 上游的开发者自检/工具目录:App 侧由 WarehouseIndex.SELF_CHECK_FOLDERS 隐藏,不面向用户。 */
 const SELF_CHECK_FOLDERS = new Set(['GLOBAL_TOOLS']);
@@ -35,7 +36,7 @@ check(schools.length > 0 && list.length > 0, `索引可解析: ${schools.length}
 
 // 2) 脚本存在
 const missing = list.filter((a) => {
-  const p = path.join(assets, 'resources', a.folder ?? '', a.asset_js_path ?? '');
+  const p = path.join(resources, a.folder ?? '', a.asset_js_path ?? '');
   return !a.asset_js_path || !fs.existsSync(p);
 });
 const missingUser = missing.filter((m) => !SELF_CHECK_FOLDERS.has(m.folder));
@@ -79,10 +80,16 @@ const walk = (dir, rel) => {
     else if (entry.name.endsWith('.js')) allJs.push(r);
   }
 };
-walk(path.join(assets, 'resources'), '');
+walk(resources, '');
 const used = new Set(list.map((a) => `${a.folder}/${a.asset_js_path}`));
-const unused = allJs.filter((p) => !used.has(p));
-check(unused.length === 0, '没有未被引用的脚本', unused.length ? '未引用: ' + unused.slice(0, 5).join(', ') : '');
+// 上游明确停用但保留修复入口的脚本；不删除上游源，不把未维护适配器重新暴露给用户。
+// 依据 warehouse/resources/HBUE/adapters.yaml 及其 upstream PR #918 记录。
+const disabledUpstreamScripts = new Set(['HBUE/school.js']);
+for (const script of disabledUpstreamScripts) {
+  check(allJs.includes(script) && !used.has(script), `停用脚本例外仍有效: ${script}`);
+}
+const unused = allJs.filter((p) => !used.has(p) && !disabledUpstreamScripts.has(p));
+check(unused.length === 0, '没有未知的未引用脚本', unused.length ? '未引用: ' + unused.slice(0, 5).join(', ') : '');
 console.log(`INFO  内置脚本总数: ${allJs.length}`);
 console.log(`INFO  需手填教务网址(无固定入口)的适配器: ${list.filter((a) => !a.import_url).length}`);
 

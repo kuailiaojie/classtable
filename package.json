@@ -1,6 +1,10 @@
 {
   "name": "classtable-netlify-functions",
   "private": true,
+  "scripts": {
+    "check": "node --test tools/check-architecture.test.mjs && node tools/check-architecture.mjs && node tools/verify-warehouse.mjs",
+    "architecture:report": "node tools/check-architecture.mjs --report docs/architecture/dependencies.md"
+  },
   "description": "依赖声明:netlify/functions/proxy.mjs 的 /push 与 /appcheck/token 端点使用 firebase-admin(按需动态加载,不影响 /auth /firestore 反代)。Netlify 部署时自动执行 npm install。",
   "dependencies": {
     "firebase-admin": "^12.7.0"

@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.appwidget.updateAll
 import com.kxin.classtable.data.Crash
+import com.kxin.classtable.data.SettingsPreferences
 import com.kxin.classtable.data.settingsDataStore
 import com.kxin.classtable.domain.Defaults
 import com.kxin.classtable.domain.enumOrDefault
@@ -55,7 +56,6 @@ object WidgetPrefsStore {
     private val KEY_COMPACT = booleanPreferencesKey("widget_compact")
     private val KEY_SURFACE = stringPreferencesKey("widget_surface")
     private val KEY_MAX_ROWS = intPreferencesKey("widget_max_rows")
-    private val KEY_ACCENT = stringPreferencesKey("accent_hex")
 
     /** 谁都不在时,小组件只显示「课程名 + 时刻」,和以前一致。 */
     fun flow(context: Context): Flow<WidgetPrefs> = context.settingsDataStore.data.map { p ->
@@ -67,7 +67,7 @@ object WidgetPrefsStore {
             compact = p[KEY_COMPACT] ?: false,
             surface = enumOrDefault(p[KEY_SURFACE], WidgetSurface.PAPER),
             maxRows = (p[KEY_MAX_ROWS] ?: 4).coerceIn(1, 8),
-            accentHex = p[KEY_ACCENT] ?: Defaults.ACCENT_HEX,
+            accentHex = p[SettingsPreferences.ACCENT] ?: Defaults.ACCENT_HEX,
         )
     }
 
@@ -110,7 +110,7 @@ fun skinOf(context: Context, prefs: WidgetPrefs): WidgetSkin {
     val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
         Configuration.UI_MODE_NIGHT_YES
     val accent = runCatching { Color(android.graphics.Color.parseColor(prefs.accentHex)) }
-        .getOrDefault(Color(0xFFC56473))
+        .getOrDefault(Color(Defaults.accentArgb))
     return when (prefs.surface) {
         WidgetSurface.PAPER -> WidgetSkin(
             background = Color(0xFFFEFEFB),

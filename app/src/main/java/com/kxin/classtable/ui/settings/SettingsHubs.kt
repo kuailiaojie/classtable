@@ -46,7 +46,7 @@ import androidx.navigation.NavHostController
 import com.kxin.classtable.BuildConfig
 import com.kxin.classtable.data.SurveyPrompt
 import com.kxin.classtable.data.importer.AdapterSource
-import com.kxin.classtable.design.AccentOptions
+import com.kxin.classtable.domain.Defaults
 import com.kxin.classtable.design.LocalYohakuColors
 import com.kxin.classtable.design.YohakuButton
 import com.kxin.classtable.design.YohakuChip
@@ -173,7 +173,7 @@ private fun AppearanceHub(viewModel: SettingsViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AccentOptions.forEach { (label, hex) ->
+                Defaults.accentOptions.forEach { (label, hex) ->
                     val selected = settings.accentHex.equals(hex, ignoreCase = true)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
