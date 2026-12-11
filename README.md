@@ -214,6 +214,12 @@
 git clone https://github.com/kuailiaojie/classtable.git
 cd classtable
 
+# 架构、设置唯一来源与教务数据检查（Node.js 22+，无需 npm install）
+npm run check
+
+# JVM 行为测试与 Android lint
+./gradlew :app:testDebugUnitTest :app:lintDebug
+
 # 构建调试版本（产出按架构拆分的 APK 及 Universal 包）
 ./gradlew assembleDebug
 

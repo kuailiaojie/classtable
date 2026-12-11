@@ -161,8 +161,8 @@ object Schedule {
     /** 当前时刻是否在该课程的时间区间内(自定义课按起止,普通课按节次)。 */
     fun isCourseOngoing(course: Course, periods: List<Period> = defaultPeriods): Boolean {
         val now = nowMinute()
-        val s = course.customStartMinute ?: periods.getOrNull(course.startPeriod - 1)?.start ?: return false
-        val e = course.customEndMinute ?: periods.getOrNull(course.endPeriod - 1)?.end ?: return false
+        val s = courseStartMinute(course, periods) ?: return false
+        val e = courseEndMinute(course, periods) ?: return false
         return now >= s && now < e
     }
 

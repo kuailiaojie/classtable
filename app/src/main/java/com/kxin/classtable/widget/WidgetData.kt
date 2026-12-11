@@ -1,9 +1,7 @@
 package com.kxin.classtable.widget
 
 import android.content.Context
-import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
+import com.kxin.classtable.data.SettingsPreferences
 import com.kxin.classtable.data.local.AppDatabase
 import com.kxin.classtable.data.settingsDataStore
 import com.kxin.classtable.domain.Adjustments
@@ -15,7 +13,6 @@ import com.kxin.classtable.domain.model.Course
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
-import java.time.LocalTime
 
 /**
  * 小组件数据源:同步读取 Room + 设置(作息 / 学期 / 调休)。
@@ -36,14 +33,12 @@ object WidgetData {
     )
 
     private fun settingsOf(context: Context): WidgetSettings = runBlocking {
-        val p = context.settingsDataStore.data.first()
+        val settings = SettingsPreferences.decode(context.settingsDataStore.data.first())
         WidgetSettings(
-            periods = Schedule.parsePeriods(
-                p[stringPreferencesKey("period_times")] ?: Schedule.DEFAULT_PERIODS,
-            ),
-            semesterStart = p[longPreferencesKey("semester_start_day")] ?: 0L,
-            semesterWeeks = p[intPreferencesKey("semester_week_count")] ?: 20,
-            adjustments = Adjustments.decode(p[stringPreferencesKey("schedule_adjustments")] ?: ""),
+            periods = Schedule.parsePeriods(settings.periodTimes),
+            semesterStart = settings.semesterStartDay,
+            semesterWeeks = settings.semesterWeekCount,
+            adjustments = Adjustments.decode(settings.scheduleAdjustments),
         )
     }
 
@@ -72,7 +67,7 @@ object WidgetData {
             val teaching = teachingOn(date) ?: return emptyList()
             return allCourses
                 .filter { it.isOnWeekday(teaching.second) && it.isActiveOnWeek(teaching.first) }
-                .sortedBy { it.customStartMinute ?: settings.periods.getOrNull(it.startPeriod - 1)?.start ?: 0 }
+                .sortedBy { Schedule.courseStartMinute(it, settings.periods) ?: 0 }
         }
 
         /** 某天是否因调休停课(界面要区分「停课」与「本来就没课」)。 */
@@ -101,8 +96,8 @@ object WidgetData {
             val now = Schedule.nowMinute()
             return coursesOn(date)
                 .mapNotNull { c ->
-                    val start = c.customStartMinute ?: settings.periods.getOrNull(c.startPeriod - 1)?.start
-                    val end = c.customEndMinute ?: settings.periods.getOrNull(c.endPeriod - 1)?.end
+                    val start = Schedule.courseStartMinute(c, settings.periods)
+                    val end = Schedule.courseEndMinute(c, settings.periods)
                     if (start == null || end == null || end <= now) null else c to start
                 }
                 .minByOrNull { it.second }

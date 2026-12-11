@@ -1,16 +1,11 @@
 package com.kxin.classtable.data
 
-import android.content.Context
-import androidx.glance.appwidget.updateAll
 import com.kxin.classtable.data.local.AgendaDao
 import com.kxin.classtable.data.local.AgendaEntity
 import com.kxin.classtable.data.local.DeletedAgendaDao
 import com.kxin.classtable.data.local.DeletedAgendaEntity
 import com.kxin.classtable.di.ApplicationScope
 import com.kxin.classtable.domain.model.AgendaEvent
-import com.kxin.classtable.notify.ReminderPlanner
-import com.kxin.classtable.widget.AgendaWidget
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -27,11 +22,10 @@ import javax.inject.Singleton
  */
 @Singleton
 class AgendaRepository @Inject constructor(
-    @param:ApplicationContext private val context: Context,
     private val dao: AgendaDao,
     private val deletedDao: DeletedAgendaDao,
     private val sync: SyncRepository,
-    private val reminderPlanner: ReminderPlanner,
+    private val effects: ScheduleEffects,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     fun observeAll(): Flow<List<AgendaEvent>> =
@@ -52,7 +46,7 @@ class AgendaRepository @Inject constructor(
         if (events.isEmpty()) return
         dao.upsertAll(events.map { AgendaEntity.fromDomain(it) })
         scope.launch { runCatching { sync.syncNow() } }
-        postChangeSideEffects()
+        effects.agendaChanged()
     }
 
     suspend fun restoreAll(events: List<AgendaEvent>, replace: Boolean = true) {
@@ -63,32 +57,29 @@ class AgendaRepository @Inject constructor(
             dao.upsertAll(events.map { AgendaEntity.fromDomain(it) })
         }
         scope.launch { runCatching { sync.syncNow() } }
-        postChangeSideEffects()
+        effects.agendaChanged()
     }
 
     suspend fun save(event: AgendaEvent) {
         val stamped = event.copy(updatedAt = System.currentTimeMillis())
         dao.upsert(AgendaEntity.fromDomain(stamped))
         scope.launch { runCatching { sync.syncNow() } }
-        postChangeSideEffects()
+        effects.agendaChanged()
     }
 
     suspend fun toggleCompleted(id: String, completed: Boolean) {
         dao.updateCompleted(id, completed, System.currentTimeMillis())
         scope.launch { runCatching { sync.syncNow() } }
-        postChangeSideEffects()
+        effects.agendaChanged()
     }
 
     suspend fun delete(id: String) {
         dao.deleteById(id)
         deletedDao.upsert(DeletedAgendaEntity(id, System.currentTimeMillis()))
         scope.launch { runCatching { sync.syncNow() } }
-        reminderPlanner.cancelAgenda(id)
-        postChangeSideEffects()
+        effects.cancelAgendaReminder(id)
+        effects.agendaChanged()
     }
 
-    private fun postChangeSideEffects() {
-        scope.launch { runCatching { reminderPlanner.rescheduleAll() } }
-        scope.launch { runCatching { AgendaWidget().updateAll(context) } }
-    }
+
 }

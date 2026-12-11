@@ -1,7 +1,6 @@
 package com.kxin.classtable.data
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
 import com.kxin.classtable.data.local.CourseDao
 import com.kxin.classtable.data.local.CourseEntity
 import com.kxin.classtable.data.local.DeletedCourseDao
@@ -11,10 +10,6 @@ import com.kxin.classtable.domain.CourseHuePlanner
 import com.kxin.classtable.domain.Schedule
 import com.kxin.classtable.domain.model.Course
 import com.kxin.classtable.domain.model.CourseColorScheme
-import com.kxin.classtable.notify.ReminderPlanner
-import com.kxin.classtable.widget.NextClassWidget
-import com.kxin.classtable.widget.TodayWidget
-import com.kxin.classtable.widget.TomorrowWidget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +28,7 @@ class CourseRepository @Inject constructor(
     private val dao: CourseDao,
     private val deletedDao: DeletedCourseDao,
     private val sync: SyncRepository,
-    private val reminderPlanner: ReminderPlanner,
+    private val effects: ScheduleEffects,
     private val settingsRepository: SettingsRepository,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -61,7 +56,7 @@ class CourseRepository @Inject constructor(
         if (courses.isNotEmpty()) {
             dao.upsertAll(courses.map { CourseEntity.fromDomain(it) })
         }
-        postChangeSideEffects()
+        effects.coursesChanged()
         scope.launch { runCatching { sync.syncNow() } }
     }
 
@@ -69,7 +64,7 @@ class CourseRepository @Inject constructor(
         val isNew = dao.getById(course.id) == null
         val stored = course.withPinnedHue()
         dao.upsert(CourseEntity.fromDomain(stored.copy(updatedAt = System.currentTimeMillis())))
-        postChangeSideEffects()
+        effects.coursesChanged()
         Analytics.log(
             if (isNew) "course_created" else "course_updated",
             "course_id" to course.id,
@@ -85,10 +80,10 @@ class CourseRepository @Inject constructor(
         Analytics.log("course_deleted", "course_id" to id)
         // 取消该课程已排的提醒 + 云同步,均在后台完成,不阻塞导航
         scope.launch {
-            runCatching { reminderPlanner.cancelCourse(id) }
+            runCatching { effects.cancelCourseReminders(id) }
             runCatching { sync.syncNow() }
         }
-        postChangeSideEffects()
+        effects.coursesChanged()
     }
 
     /**
@@ -105,7 +100,7 @@ class CourseRepository @Inject constructor(
             deletedDao.upsert(DeletedCourseEntity(id, now))
             Analytics.log("course_deleted", "course_id" to id)
         }
-        postChangeSideEffects()
+        effects.coursesChanged()
         scope.launch { sync.syncNow() }
     }
 
@@ -142,7 +137,7 @@ class CourseRepository @Inject constructor(
 
         dao.upsertAll(pinned.map { Schedule.pinCourseTimes(it, periods) }
             .map { CourseEntity.fromDomain(it.copy(updatedAt = now)) })
-        postChangeSideEffects()
+        effects.coursesChanged()
         Analytics.log("courses_imported", "source" to source, "count" to courses.size)
         scope.launch { sync.syncNow() }
     }
@@ -172,7 +167,7 @@ class CourseRepository @Inject constructor(
             it.copy(colorHue = assigned.getValue(CourseHuePlanner.seedOf(it)), updatedAt = now)
         }
         dao.upsertAll(updated.map { CourseEntity.fromDomain(it) })
-        postChangeSideEffects()
+        effects.coursesChanged()
         scope.launch { sync.syncNow() }
         return updated.size
     }
@@ -201,17 +196,5 @@ class CourseRepository @Inject constructor(
     private suspend fun currentScheme(): CourseColorScheme =
         TimetablePrefsStore.flow(context).first().colorScheme
 
-    /** 课程数据变更后的副作用:刷新小组件 + 重排提醒(均在 IO,避免阻塞调用线程)。 */
-    private fun postChangeSideEffects() {
-        refreshWidgets()
-        scope.launch { reminderPlanner.rescheduleAll() }
-    }
 
-    private fun refreshWidgets() {
-        scope.launch {
-            runCatching { NextClassWidget().updateAll(context) }
-            runCatching { TodayWidget().updateAll(context) }
-            runCatching { TomorrowWidget().updateAll(context) }
-        }
-    }
 }

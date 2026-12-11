@@ -1,11 +1,39 @@
 package com.kxin.classtable.domain
 
+import com.kxin.classtable.domain.model.Course
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 
 class ScheduleTest {
+
+    @Test
+    fun `pinned course times survive a changed timetable`() {
+        val course = Course(id = "math", name = "高数", startPeriod = 1, endPeriod = 2)
+        val original = Schedule.parsePeriods("480-530,540-590")
+        val changed = Schedule.parsePeriods("600-650,660-710")
+        val pinned = Schedule.pinCourseTimes(course, original)
+
+        assertEquals(480, Schedule.courseStartMinute(pinned, changed))
+        assertEquals(590, Schedule.courseEndMinute(pinned, changed))
+        assertEquals(600, Schedule.courseStartMinute(course, changed))
+        assertEquals(710, Schedule.courseEndMinute(course, changed))
+    }
+
+    @Test
+    fun `each course time endpoint falls back independently and missing periods stay unknown`() {
+        val periods = Schedule.parsePeriods("480-530,540-590")
+        val partial = Course(id = "partial", name = "旧记录", customStartMinute = 500, endPeriod = 2)
+        assertEquals(500, Schedule.courseStartMinute(partial, periods))
+        assertEquals(590, Schedule.courseEndMinute(partial, periods))
+
+        val custom = partial.copy(startPeriod = 0, endPeriod = 0, customEndMinute = 575)
+        assertEquals(500, Schedule.courseStartMinute(custom, emptyList()))
+        assertEquals(575, Schedule.courseEndMinute(custom, emptyList()))
+        assertNull(Schedule.courseStartMinute(partial.copy(customStartMinute = null), emptyList()))
+        assertNull(Schedule.courseEndMinute(partial, emptyList()))
+    }
 
     @Test
     fun `parsePeriods handles default and custom specs`() {

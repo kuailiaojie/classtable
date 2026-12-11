@@ -44,7 +44,7 @@ val YohakuLightColors = YohakuColors(
     neutral8 = Color(0xFF403F3A),
     neutral9 = Color(0xFF24231F),
     neutral10 = Color(0xFF141312),
-    accent = Color(0xFFC56473), // 梅 ume
+    accent = Color(Defaults.accentArgb), // 梅 ume
     info = Color(0xFF3D6896),   // 縹 hanada
     success = Color(0xFF5E9F7E),// 若竹 wakatake
     warning = Color(0xFFA87A3D),// 朽葉 kuchiba
@@ -72,17 +72,6 @@ val YohakuDarkColors = YohakuColors(
     error = Color(0xFFC06A74),
 )
 
-/** 设置页可选的 6 个和色 accent(克制,不开放自由取色)。 */
-val AccentOptions = listOf(
-    "梅" to Defaults.ACCENT_HEX,
-    "縹" to "#3D6896",
-    "若竹" to "#5E9F7E",
-    "朽葉" to "#A87A3D",
-    "蘇芳" to "#A64953",
-    // 空色(そらいろ):角色图的浅蓝,压深一档才撑得住白字与选中态。
-    "空色" to "#6A96C7",
-)
-
 fun accentColor(hex: String): Color =
     runCatching { Color(android.graphics.Color.parseColor(hex)) }
-        .getOrDefault(Color(0xFFC56473))
+        .getOrDefault(Color(Defaults.accentArgb))

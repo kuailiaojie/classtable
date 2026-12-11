@@ -103,11 +103,8 @@ class IcsExporter @Inject constructor(
                     for (c in courses) {
                         if (c.isOnWeekday(weekday) && c.isActiveOnWeek(week)) {
                             courseEventCount++
-                            val startMin = c.customStartMinute
-                                ?: periods.getOrNull(c.startPeriod - 1)?.start
-                                ?: 480
-                            val endMin = c.customEndMinute
-                                ?: periods.getOrNull(c.endPeriod - 1)?.end
+                            val startMin = Schedule.courseStartMinute(c, periods) ?: 480
+                            val endMin = Schedule.courseEndMinute(c, periods)
                                 ?: (startMin + Schedule.PERIOD_LENGTH_MIN)
 
                             val startDateTime = curDate.atTime(LocalTime.of(startMin / 60, startMin % 60))

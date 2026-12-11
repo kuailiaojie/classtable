@@ -7,10 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = path.join(root, 'app/src/main/assets/warehouse');
-// 适配脚本源码在 warehouse/resources(git 追踪的源头);app/src/main/assets/warehouse/resources 是 gradle 构建期生成的副本(不入库)
-const resDir = fs.existsSync(path.join(root, 'warehouse/resources'))
-  ? path.join(root, 'warehouse/resources')
-  : path.join(srcDir, 'resources');
+// APK 生成 assets、校验与 CDN bundle 共用唯一的已追踪脚本源。
+const resDir = path.join(root, 'warehouse/resources');
 const outDir = path.join(root, 'netlify/static/warehouse');
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));

@@ -46,7 +46,7 @@ import com.kxin.classtable.design.rememberYohakuHaptics
 import com.kxin.classtable.design.yohakuTouchTarget
 import com.kxin.classtable.domain.Adjustments
 import com.kxin.classtable.domain.Dates
-import com.kxin.classtable.domain.HolidayClient
+import com.kxin.classtable.data.HolidayClient
 import com.kxin.classtable.domain.HolidayPlan
 import com.kxin.classtable.domain.Schedule
 import com.kxin.classtable.domain.ScheduleAdjustment
