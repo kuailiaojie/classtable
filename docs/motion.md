@@ -8,12 +8,14 @@
 
 | 端 | 入口 | 说明 |
 |---|---|---|
-| Android | [`design/YohakuMotion.kt`](../app/src/main/java/com/kxin/classtable/design/YohakuMotion.kt) + [`design/YohakuTimeline.kt`](../app/src/main/java/com/kxin/classtable/design/YohakuTimeline.kt) | token 与时间线原语,全应用动画的唯一数值来源 |
+| Android | [`design/YohakuMotion.kt`](https://github.com/kuailiaojie/Yohaku/blob/v0.1.0/ui/src/main/java/com/kxin/classtable/design/YohakuMotion.kt) + [`design/YohakuTimeline.kt`](https://github.com/kuailiaojie/Yohaku/blob/v0.1.0/ui/src/main/java/com/kxin/classtable/design/YohakuTimeline.kt) | token 与时间线原语,全应用动画的唯一数值来源(位于 Yohaku UI 库) |
 | 官网 | [`netlify/site/assets/motion.js`](../netlify/site/assets/motion.js) | 真正的 GSAP(GSAP + ScrollTrigger + ScrollToPlugin,本地 vendoring) |
 
 ---
 
 ## Android
+
+> 设计系统已迁至独立库 [`kuailiaojie/Yohaku`](https://github.com/kuailiaojie/Yohaku)。下文动画归属表中的 `design/*`、`ui/SplashOverlay.kt` 与 `ui/BrandMark.kt` 均为库内文件；应用侧保留 `design/CoursePalette.kt`、`ui/ClasstableTheme.kt` 等适配层，其余 `ui/` 页面仍在主仓库。
 
 ### 1 · 铁律
 

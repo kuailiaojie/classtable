@@ -49,21 +49,17 @@ android {
         applicationId = "com.kxin.classtable"
         minSdk = 26
         targetSdk = 36
-        versionCode = 102
-        versionName = "3.15.0"
+        versionCode = 103
+        versionName = "3.15.1"
 
-        // Firebase 反代地址(大陆访问入口)。换部署站点时只改这一行。
+        // Netlify 部署站点根:适配器 bundle 与 Firebase 反代共用同一域名。
+        // 换部署站点时只改这一行,反代地址由它派生。
+        val siteBaseUrl = "https://classtablek.netlify.app"
+        buildConfigField("String", "SITE_BASE_URL", "\"$siteBaseUrl\"")
         buildConfigField(
             "String",
             "FIREBASE_PROXY_URL",
-            "\"https://classtablek.netlify.app/.netlify/functions/proxy\"",
-        )
-
-        // Netlify 站点根:适配器 bundle 等静态资源(<site>/warehouse/bundle.json)。
-        buildConfigField(
-            "String",
-            "SITE_BASE_URL",
-            "\"https://classtablek.netlify.app\"",
+            "\"$siteBaseUrl/.netlify/functions/proxy\"",
         )
 
         // uapis.cn 天气接口的 key(日视图顶部的当前天气)。从 local.properties / 环境变量读取,

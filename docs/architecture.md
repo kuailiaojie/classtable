@@ -7,14 +7,14 @@
 | 分类 | 选型 |
 |---|---|
 | 语言/构建 | Kotlin（AGP 内置）、Gradle Wrapper、KSP、Hilt |
-| UI | Jetpack Compose，自建 Yohaku 设计系统 |
+| UI | Jetpack Compose，自建 Yohaku 设计系统（独立库 [`kuailiaojie/Yohaku`](https://github.com/kuailiaojie/Yohaku)，经 submodule 单向依赖） |
 | 本地存储 | Room、DataStore、SecurityCrypto |
 | 后台/组件 | WorkManager、Glance、系统精确闹钟 |
 | 后端 | Firebase 诊断/FCM SDK；Auth/Firestore 经 Netlify REST 反代 |
 | 网络 | HttpURLConnection + REST |
 | 农历 | `cn.6tail:lunar` |
 
-依赖版本的唯一来源为 [`gradle/libs.versions.toml`](../gradle/libs.versions.toml)，Wrapper 版本见 `gradle/wrapper/gradle-wrapper.properties`；SDK 与应用版本见 [`app/build.gradle.kts`](../app/build.gradle.kts)。
+依赖版本的唯一来源为 [`gradle/libs.versions.toml`](../gradle/libs.versions.toml)，Wrapper 版本见 `gradle/wrapper/gradle-wrapper.properties`；SDK 与应用版本见 [`app/build.gradle.kts`](../app/build.gradle.kts)。Yohaku UI 库的源码由 `yohaku/` submodule 固定到 release tag，Gradle 坐标见版本目录中的 `yohaku`。
 
 ## 环境要求
 
@@ -33,7 +33,7 @@
 
 - Release 构建开启 R8 混淆 + 资源压缩,且只打 `arm64-v8a` / `armeabi-v7a`(x86 模拟器请用 debug 包)。
 - `JavascriptInterface` 方法是按名字反射调用的,keep 规则见 `app/proguard-rules.pro`。
-- 内置思源宋体已子集化到 GB2312 全字集(14.1MB → 3.3MB);需要重新生成时执行 `python tools/subset-font.py`。
+- 内置思源宋体由 Yohaku UI 库随包提供，已子集化到 GB2312 全字集(14.1MB → 3.3MB);需要重新生成时在 [Yohaku 仓库](https://github.com/kuailiaojie/Yohaku)执行 `python tools/subset-font.py`。
 - 无外网时可用 `-PfirebaseCrashlyticsMappingFileUploadEnabled=false` 跳过 Crashlytics 符号上传。
 - Release 签名配置见 [release-signing.md](release-signing.md);后端配置见 [backend-setup.md](backend-setup.md)。
 
@@ -63,8 +63,9 @@
 ## 目录结构
 
 ```
+yohaku/        # 独立 Compose UI 库(submodule,固定 release tag):主题/色板/字阶/间距/组件/动效/字体/品牌图形
 app/src/main/java/com/kxin/classtable/
-  design/      # Yohaku 设计系统(色板 / 字阶 / 间距 / 组件 / 自绘弹窗与选择器 / 动效 token)
+  design/      # 应用侧配色适配:课程色相与 domain 映射(CoursePalette)
   domain/      # Course / AgendaEvent / Semester / Schedule(节次↔时间换算、学期周推导)/ LunarDate
   data/        # Room + DataStore + 同步 + 更新检查 + import(WarehouseIndex / ImportParser)
   application/ # 仓库变更后的 Android 效果编排，经 ScheduleEffects 端口调用
@@ -83,12 +84,13 @@ tools/build-netlify.mjs       # 适配器 assets → Netlify 静态 bundle
 **导航信息架构**:四个根标签页 —— 课表(`week`,周/日视图合并、右上角切换)、课程(`courses`)、
 日程(`agenda`)、设置(`settings`)。底部导航只在根标签页显示;二级页占满整屏并带返回箭头。
 
-**动效**:`design/YohakuMotion.kt` 收敛全应用的时长与缓动 token(取自 GSAP 的运动原则:
+**动效**:Yohaku 库的 `YohakuMotion.kt` 收敛全应用的时长与缓动 token(取自 GSAP 的运动原则:
 `power2.out` / `expo.out` / `back.out` 对应成 `CubicBezierEasing`,只动合成层的
 alpha / translation / scale,同类元素统一缓动、列表与课程块按序号错峰)。导航转场
 (MainActivity 的 `navEnter/navExit/navPopEnter/navPopExit`)、开屏时间线、底部导航指示、
-弹窗与底部面板、按压反馈、切周视差、数字滚动都由它驱动。开屏的品牌条由 `ui/BrandMark.kt`
-用 Compose 自绘(逐条生长 + 扫光,颜色取主题 token),整条时间线在 `ui/SplashOverlay.kt` 编排。
+弹窗与底部面板、按压反馈、切周视差、数字滚动都由它驱动。开屏的品牌条由库内 `BrandMark`
+用 Compose 自绘(逐条生长 + 扫光,颜色取主题 token),整条时间线在库内 `SplashOverlay` 编排;
+应用只传入标题与副标题文案。
 
 ## 数据模型与同步
 

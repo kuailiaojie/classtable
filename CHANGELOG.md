@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.15.1 (2026-12-11)
+
+- 站点根与 Firebase 反代地址收敛为单一来源：`SITE_BASE_URL` 与 `FIREBASE_PROXY_URL` 由同一站点常量派生，线上地址不变。
+- 字体子集维护脚本随字体迁至 Yohaku 库；主仓库不再保留指向已删除目录的工具。
+- 架构/动效文档同步拆分后的目录：标注 `yohaku/` submodule、库内动效与品牌源码位置、内置字体归属；README Kotlin 徽章更新为 2.2。
+
 ## 3.15.0 (2026-12-11)
 
 - 将 Yohaku Compose 设计系统拆为独立公开仓库 [kuailiaojie/Yohaku](https://github.com/kuailiaojie/Yohaku)：主题、色板、字阶、间距、动效、组件、品牌图形与字体；库自带 Gradle 构建、JVM 测试、Compose 预览、CI 与 SemVer 发布说明。
