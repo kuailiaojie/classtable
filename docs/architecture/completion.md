@@ -48,4 +48,14 @@
 - UI 仓库 PR [#1](https://github.com/kuailiaojie/Yohaku/pull/1) 两次 CI 全绿后 squash 合并为 `6cefb0e`；tag `v0.1.0` 的 Release workflow 成功并生成 GitHub Release。
 - 主仓库验证（composite build 固定到 `6cefb0e`）：`:app:assembleDebug :app:testDebugUnitTest :app:lintDebug --console=plain` → **BUILD SUCCESSFUL in 2m 41s**；54 tests、0 failures、0 errors；lint 0 errors（117 warnings、2 hints 为既有项，未用 baseline 隐藏）；产物含 arm64-v8a / armeabi-v7a / x86 / x86_64 / universal 五个 debug APK。
 - `npm run check`：13/13 Node 测试；189 Kotlin 文件、60 唯一设置 key、13 精确边界例外（新增 `data/TimetableImageExporter.kt → YohakuFonts`，Canvas 导出与 Compose 同源字体），仓库与教务校验全部通过；`docs/architecture/dependencies.md` 已重新生成。
-- 已确认的覆盖限制：未做真机通知/小组件/视觉回归，未验证全新 clone 的 submodule 初始化（本地以等价目录 + gitlink 验证 Gradle 配置与构建）；这些不因单测/lint 绿而视为已覆盖。
+- 已确认的覆盖限制：未做真机通知/小组件/视觉回归；submodule 已用 `git submodule update --init` 从远端检出 `6cefb0e` 并通过构建，但未在完全空的独立目录跑 `git clone --recurse-submodules` 全流程（CI checkout 使用 recursive）；这些不因单测/lint 绿而视为已覆盖。
+
+## 阶段 3：主仓库适度清理（2026-12-11）
+
+- 阶段 2 主 PR [#9](https://github.com/kuailiaojie/classtable/pull/9) checks 全绿后 squash 合并为 `1c171bb`，远端分支已删除。
+- 死配置：`tools/subset-font.py` 的产物路径 `app/src/main/res/font/` 在拆分后已不存在；脚本随字体迁至 Yohaku 仓库（PR [#2](https://github.com/kuailiaojie/Yohaku/pull/2)，合并 `c9631cd`），主仓库删除该脚本，文档改为链接库仓库。
+- 重复配置：`SITE_BASE_URL` 与 `FIREBASE_PROXY_URL` 改为由单一 `siteBaseUrl` 常量派生；核对生成的 `BuildConfig` 值逐字符不变：`https://classtablek.netlify.app` 与 `https://classtablek.netlify.app/.netlify/functions/proxy`。
+- 文档同步：`docs/architecture.md` 更新技术栈、目录树、字体与动效归属；`docs/motion.md` 链接到 Yohaku `v0.1.0` 源码并说明库/应用边界；README Kotlin 徽章 2.1→2.2；`docs/architecture/progress.md` 增补两阶段台账。
+- 验证：`npm run check` 全过（13/13 Node 测试、189 Kotlin 文件、60 唯一设置 key、13 精确例外），`architecture:report` 无差异；在真实 submodule checkout（`git submodule update --init` 检出 `6cefb0e`）上运行 `:app:assembleDebug :app:testDebugUnitTest :app:lintDebug --console=plain` → **BUILD SUCCESSFUL in 2m 15s**，54 tests / 0 failures / 0 errors，lint 0 errors（117 warnings、2 hints 为既有项），五个 debug APK 产物齐全。
+- 主仓库阶段 3 PR [#10](https://github.com/kuailiaojie/classtable/pull/10) 待 checks 全绿后 squash。
+- 未验证/保留：真机通知、小组件、视觉回归与 Firebase emulator 不在本阶段覆盖；Room v13、备份/分享 v1、组件名与 Firestore 字段均未改动。

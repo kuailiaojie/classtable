@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/github/downloads/kuailiaojie/classtable/total?label=downloads&color=C56473&style=flat-square" alt="Downloads" />
   <img src="https://img.shields.io/github/stars/kuailiaojie/classtable?label=stars&color=5E9F7E&style=flat-square" alt="Stars" />
   <img src="https://img.shields.io/badge/Android-8.0%2B-3D6896?style=flat-square" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/Kotlin-2.1-7F52FF?style=flat-square" alt="Kotlin 2.1" />
+  <img src="https://img.shields.io/badge/Kotlin-2.2-7F52FF?style=flat-square" alt="Kotlin 2.2" />
   <img src="https://img.shields.io/badge/Jetpack%20Compose-4285F4?style=flat-square" alt="Jetpack Compose" />
   <img src="https://img.shields.io/badge/license-MIT-5E9F7E?style=flat-square" alt="License MIT" />
   <img src="https://img.shields.io/badge/PRs-welcome-C56473?style=flat-square" alt="PRs Welcome" />

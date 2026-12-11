@@ -38,6 +38,11 @@
 4. 检查 diff、运行适当验证；独立审查覆盖最终变更，并将发现闭环。
 5. 更新本文件、[backlog.md](backlog.md)、[map.md](map.md)，独立提交。
 
+## UI 库拆分与主仓库清理（2026-12-11）
+
+- 3.15.0 / 102：Yohaku Compose UI 库拆出为 [`kuailiaojie/Yohaku`](https://github.com/kuailiaojie/Yohaku)，主仓库以固定 tag 的 submodule + composite build 单向依赖；细节见 [completion.md](completion.md) 阶段 2。
+- 3.15.1 / 103：站点根与反代地址收敛为单一来源，字体子集脚本迁回库仓库，架构/动效文档同步拆分后的路径；细节见 completion.md 阶段 3。
+
 ## 待确认与停止条件
 
 产品语义变化、破坏性存储迁移和整体技术栈替换只记录，不实施。达到本次运行预算时记录准确的剩余任务、已运行命令、验证限制与继续入口，不宣称整个仓库已经治理完毕。
