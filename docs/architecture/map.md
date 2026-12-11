@@ -8,8 +8,10 @@
 flowchart LR
   UI[Compose UI / ViewModel] --> DOMAIN[domain：课程、日程、周次、作息、调休]
   UI --> DATA[data：本地仓库与外部协议]
-  UI --> DESIGN[design：Yohaku 组件与视觉 token]
+  UI --> DESIGN[design：课程配色适配]
+  UI --> UIKIT[yohaku：独立 Compose UI 库]
   DESIGN --> DOMAIN
+  DESIGN --> UIKIT
   DATA --> DOMAIN
   DATA --> ROOM[Room v13]
   DATA --> PREFS[DataStore / 加密凭据]
@@ -35,7 +37,8 @@ flowchart LR
 | `data` | 课程/日程/设置仓库，认证、同步、备份、AI 和外部服务适配 | 本地存储是真相；`SyncMerge` 统一合并，`SyncWriteBatch` 统一墓碑写组与提交上限；各外部格式独立 |
 | `data/importer` | 仓库索引、网页/文本/Excel 导入及适配器更新 | 教务 JS 只有 `warehouse/resources` 一份源，APK JS 构建时生成 |
 | `data/yuketang` | 会话、班级绑定、公告拉取与过滤、后台 Worker | 公告按班级缓存；绑定多条课程时共享缓存 |
-| `design` | Yohaku 色阶、配色算法渲染、排版、间距、交互和动效 | 不存业务状态；不引入新的平行组件库 |
+| `design` | 课程配色应用适配：`CoursePalette`、`LocalCourseColorScheme`、课程淡彩/色标 | 依赖 domain 与 yohaku；通用组件/主题已迁出，不在此新增 |
+| `yohaku`（submodule） | 独立 Compose UI 库：Yohaku 色板、字阶、间距、动效、组件、字体与品牌图形 | app → yohaku 单向；不含业务/数据/Android 组件名；固定 release tag |
 | `ui` | 展示状态、用户输入、导航、ViewModel 编排 | `MainActivity` 是导航根；大型页面按业务内聚拆解，不按行数切文件 |
 | `notify` | 滚动排程、闹钟台账、通知、实时活动、勿扰 | 精确闹钟为主，FCM 为增强；相位边界更新，避免重复弹胶囊 |
 | `widget` | Glance 呈现和数据快照 | 复用领域规则和设置解码，不复制 DataStore 键/默认迁移 |
@@ -71,6 +74,7 @@ flowchart LR
 - Android Yohaku、Glance 小组件和 Canvas 图片导出使用不同渲染 API，不能强制统一成 Compose；领域时间/周次规则应共享。
 - 仓库 YAML → assets JSON、JS → generated assets、Netlify 静态 bundle 为生成管线。上游学校脚本兼容不同教务系统，不按文本相似度随意删除。
 - App Check 失败放行、无 GMS 使用、登录后按需同步是现有产品/部署决策，治理期间保留。
+- `yohaku` 以固定提交的 Git submodule 引入，Gradle composite build 用 `:yohaku` 替换 Maven 坐标；升级顺序是先发布 UI 库 tag，再同步 submodule 与 `libs.versions.toml` 版本。UI 库自身的构建/测试/lint 在其独立仓库 CI 执行。
 - 当前缺少真机通知/小组件恢复、完整 Room 迁移和 Firebase emulator 的自动化验证；本机单元测试通过不能代替这些覆盖。
 
 生成的完整包依赖图与 12 条精确例外见 [dependencies.md](dependencies.md)，通过 `npm run architecture:report` 更新。`npm run check` 执行门禁自测、全库边界/唯一键扫描和教务数据校验；CI 另执行 JVM 行为测试与 Android lint。

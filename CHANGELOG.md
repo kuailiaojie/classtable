@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.15.0 (2026-12-11)
+
+- 将 Yohaku Compose 设计系统拆为独立公开仓库 [kuailiaojie/Yohaku](https://github.com/kuailiaojie/Yohaku)：主题、色板、字阶、间距、动效、组件、品牌图形与字体；库自带 Gradle 构建、JVM 测试、Compose 预览、CI 与 SemVer 发布说明。
+- 主仓库通过固定提交的 `yohaku` submodule + Gradle composite build 单向依赖 `io.github.kuailiaojie:yohaku:0.1.0`；删除已迁移的 UI 实现，保留 `CoursePalette` 与 `ClasstableTheme` 应用适配层。
+- `SplashOverlay` 品牌文案改为调用方传入，字体 Typeface 由库助手提供；课程配色方案仍由应用注入，UI 库不依赖 domain/data。
+- 克隆仓库后需执行 `git submodule update --init`；CI checkout 使用 `submodules: recursive`。
+
 ## 3.14.1 (2026-12-11)
 
 - 收敛课程时间、周次显示、同步合并/墓碑分批、设置解码与历史作息兼容规则，保持数据库及同步协议不变。

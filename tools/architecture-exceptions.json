@@ -51,6 +51,11 @@
       "reason": "Canvas 图片导出是渲染适配器，需与屏幕使用同一课程配色。"
     },
     {
+      "file": "data/TimetableImageExporter.kt",
+      "target": "com.kxin.classtable.design.YohakuFonts",
+      "reason": "Canvas 长图导出是渲染适配器，需与应用内 Compose 字体同源；字体资源由 Yohaku UI 库提供。"
+    },
+    {
       "file": "data/local/AnnouncementEntity.kt",
       "target": "com.kxin.classtable.data.yuketang.YuketangAnnouncement",
       "reason": "现有缓存 entity 工厂接受雨课堂 DTO；后续把映射移到适配层时删除此例外。"

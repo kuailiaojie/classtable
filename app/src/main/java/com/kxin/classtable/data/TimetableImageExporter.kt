@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import com.kxin.classtable.design.YohakuFonts
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
@@ -15,7 +16,6 @@ import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.FileProvider
-import androidx.core.content.res.ResourcesCompat
 import com.kxin.classtable.R
 import com.kxin.classtable.design.CoursePalette
 import com.kxin.classtable.domain.Adjustments
@@ -66,10 +66,8 @@ class TimetableImageExporter @Inject constructor(
         val adjustments = Adjustments.decode(settings.scheduleAdjustments)
         val periods = Schedule.parsePeriods(settings.periodTimes)
 
-        val serifTypeface = ResourcesCompat.getFont(context, R.font.noto_serif_sc_medium)
-            ?: Typeface.SERIF
-        val monoTypeface = ResourcesCompat.getFont(context, R.font.jetbrains_mono_regular)
-            ?: Typeface.MONOSPACE
+        val serifTypeface = YohakuFonts.serifTypeface(context)
+        val monoTypeface = YohakuFonts.monoTypeface(context)
         val sansTypeface = Typeface.create("sans-serif", Typeface.NORMAL)
 
         // 解析该周的实际上课情况

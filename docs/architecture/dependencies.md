@@ -4,7 +4,7 @@
 
 逻辑边界由词法检查约束，不代表 Gradle 编译隔离或 Hilt 对象构造图。注释/字符串不算依赖；反射、动态加载和字符串插值中的代码需由编译及复审补充。
 
-扫描 215 个生产 Kotlin 文件、60 个唯一 Preferences key。
+扫描 189 个生产 Kotlin 文件、60 个唯一 Preferences key。
 
 ```mermaid
 flowchart LR
@@ -59,6 +59,7 @@ flowchart LR
 | data/yuketang/AnnouncementCheckWorker.kt | notify.PushNotifier | 后台公告 Worker 的系统通知适配；Worker 名称需兼容存量任务。 |
 | data/SettingsRepository.kt | icon.AppIcon | 设置写入按真实 launcher 图标目录限制序号；不能复制图标数量常量。 |
 | data/TimetableImageExporter.kt | design.CoursePalette | Canvas 图片导出是渲染适配器，需与屏幕使用同一课程配色。 |
+| data/TimetableImageExporter.kt | design.YohakuFonts | Canvas 长图导出是渲染适配器，需与应用内 Compose 字体同源；字体资源由 Yohaku UI 库提供。 |
 | data/local/AnnouncementEntity.kt | data.yuketang.YuketangAnnouncement | 现有缓存 entity 工厂接受雨课堂 DTO；后续把映射移到适配层时删除此例外。 |
 | ui/yuketang/YuketangBindScreen.kt | data.local.YuketangBindingEntity | 现有绑定屏幕直接构造本地绑定 entity；后续为绑定定义领域输入后整批迁移。 |
 

@@ -37,3 +37,15 @@
 ## 最终复核关注点
 
 同步墓碑与时间相等边界、清理顺序、设置历史键/旧作息、取消调用的线程/顺序、门禁误放/误杀；UI 资源合并、公开 API 的领域隔离、Compose 预览、字体和原有主题/配色行为；子模块固定提交、全新 checkout 与 CI 是否可复现；不得把单元测试成功描述为真机通知/小组件/视觉验证完成。
+
+## 阶段 2：独立 Yohaku UI 库（2026-12-11）
+
+- Owner 中途更正命名：UI 仓库使用 `kuailiaojie/Yohaku`，模块与 Maven artifact 使用 `yohaku`。上个 worker 已建的空仓库 `kuailiaojie/classtable-ui`（仅初始 README/LICENSE，无代码）按协调者确认原地重命名为 `kuailiaojie/Yohaku`，不新建第二个仓库、不归档。
+- 新建独立 Gradle Android library：模块 `:yohaku`（源码目录 `ui/`），坐标 `io.github.kuailiaojie:yohaku:0.1.0`，namespace 保持 `com.kxin.classtable.design` 以复用现有组件导入；自带 CI（lint + JVM tests + debug/release assemble）、tag 发布说明与 README。
+- 迁移内容：`design` 下除 `CoursePalette.kt` 外的主题/色板/字阶/间距/触控/动效/按压反馈/全部 Yohaku 组件，`BrandMark` 与参数化 `SplashOverlay`，以及两套内置字体。`Oklch` 改为库的公开颜色工具；`YohakuDefaults` 提供库默认强调色；字体增加 Typeface 助手（保留 SERIF/MONOSPACE 回退）。
+- 主仓库保留适配层：`design/CoursePalette.kt`（课程色相与 domain 映射）、`ui/ClasstableTheme.kt`（把 domain `CourseColorScheme` 注入 Yohaku 主题）、TimetableImageExporter 改用库字体助手。依赖方向 app → yohaku。
+- 库验证（本机，JDK 17 / SDK 37）：`:yohaku:assembleDebug`、`:yohaku:testDebugUnitTest`（8 tests，0 failures）、`:yohaku:lintDebug`（0 errors，3 既有 warnings）、`:yohaku:assembleRelease` 全部 BUILD SUCCESSFUL。
+- UI 仓库 PR [#1](https://github.com/kuailiaojie/Yohaku/pull/1) 两次 CI 全绿后 squash 合并为 `6cefb0e`；tag `v0.1.0` 的 Release workflow 成功并生成 GitHub Release。
+- 主仓库验证（composite build 固定到 `6cefb0e`）：`:app:assembleDebug :app:testDebugUnitTest :app:lintDebug --console=plain` → **BUILD SUCCESSFUL in 2m 41s**；54 tests、0 failures、0 errors；lint 0 errors（117 warnings、2 hints 为既有项，未用 baseline 隐藏）；产物含 arm64-v8a / armeabi-v7a / x86 / x86_64 / universal 五个 debug APK。
+- `npm run check`：13/13 Node 测试；189 Kotlin 文件、60 唯一设置 key、13 精确边界例外（新增 `data/TimetableImageExporter.kt → YohakuFonts`，Canvas 导出与 Compose 同源字体），仓库与教务校验全部通过；`docs/architecture/dependencies.md` 已重新生成。
+- 已确认的覆盖限制：未做真机通知/小组件/视觉回归，未验证全新 clone 的 submodule 初始化（本地以等价目录 + gitlink 验证 Gradle 配置与构建）；这些不因单测/lint 绿而视为已覆盖。

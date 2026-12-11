@@ -71,3 +71,12 @@
 - 背景：Gradle 已只从 warehouse/resources 生成 APK assets，但 verify-warehouse 仍读取已删除的 assets 副本，build-netlify 也保留无调用方的副本回退。
 - 方案：恢复仓库中的副本，或迁移校验和打包到已追踪源。选择后者，删除回退分支。
 - 兼容：APK assets 路径、CDN bundle schema 和全部脚本内容不变。实际运行校验和打包确认 271 所学校、300 个适配器、289 个脚本；保留 GLOBAL_TOOLS 自检脚本缺失的既有例外。
+
+## ADR-010：独立 Yohaku UI 库用固定提交 submodule + composite build
+
+- 背景：Compose 组件、主题、字体与品牌图形仍与 app 同仓；Owner 授权拆成公开的 kuailiaojie/Yohaku，同时要求本地与 CI 可稳定复现。
+- 方案：①发布 GitHub Packages/JitPack 再由 app 消费；②app 直接依赖远端浮动分支；③固定 release tag 的 Git submodule + Gradle composite build。
+- 选择③。submodule 固定提交让本地与 CI 编译同一份源码，不需要 registry 凭据、发布流水线或第三方构建服务；Gradle 用 :yohaku 项目替换 io.github.kuailiaojie:yohaku 坐标，依赖方向由构建结构保证。①需要 PAT/发布链且公共包仍需认证；②不可复现。
+- Deletion Test：库只保留与业务无关的展示层（主题 token、无状态组件、字体、品牌图形）；课程配色与设置映射留在 app 的 CoursePalette/ClasstableTheme。删除库会让 UI 资产重新散回 app；删除应用适配层会把 domain 模型带进 UI 库。
+- 代价与约束：克隆必须初始化 submodule（CI: submodules: recursive）；升级 UI 需要 UI 仓库发 tag 后，在 app 的集成 PR 中同时更新 submodule 与 libs.versions.toml；submodule 只读，不在 app 仓库内修改库文件。launcher 图标与 Android 组件名属于安装契约，保留在 app。
+- 兼容：3.14.1 的 Yohaku 主题、字阶、组件行为、字体与预览不变；SplashOverlay 品牌文案参数化，课程配色方案仍由应用注入。

@@ -209,10 +209,14 @@
 
 欢迎共同参与余课的打磨与建设！
 
+Compose UI 层（主题、组件、字体、品牌图形）已拆为独立库 [`kuailiaojie/Yohaku`](https://github.com/kuailiaojie/Yohaku)，通过固定提交的 `yohaku` submodule 与 Gradle composite build 单向依赖；仓库内不再保留已迁移的实现。
+
 ```bash
-# 克隆仓库
-git clone https://github.com/kuailiaojie/classtable.git
+# 克隆仓库（含 yohaku UI 库 submodule）
+git clone --recurse-submodules https://github.com/kuailiaojie/classtable.git
 cd classtable
+# 已克隆但未初始化 submodule 时：
+git submodule update --init
 
 # 架构、设置唯一来源与教务数据检查（Node.js 22+，无需 npm install）
 npm run check
@@ -227,13 +231,14 @@ npm run check
 ./gradlew assembleRelease
 ```
 
-编译产物位于 `app/build/outputs/apk/<buildType>/` 目录下。
+编译产物位于 `app/build/outputs/apk/<buildType>/` 目录下。只需调整 UI 库本身时，在 `yohaku/` 目录（或其独立仓库）运行 `./gradlew :yohaku:assembleDebug :yohaku:testDebugUnitTest :yohaku:lintDebug`。
 
 ### 深入技术文档
 
 | 文档指引 | 核心内容 |
 | :--- | :--- |
 | 📐 [`docs/architecture.md`](docs/architecture.md) | 全局架构体系、Jetpack Compose 架构、数据模型与云同步协议 |
+| 🎨 [`kuailiaojie/Yohaku`](https://github.com/kuailiaojie/Yohaku) | 独立 Compose UI 库：Yohaku 主题、组件、字体、品牌图形与发布说明 |
 | 🎞️ [`docs/motion.md`](docs/motion.md) | Yohaku 动效规范：曲线 Token、时间线原语与 GSAP 映射 |
 | 🤖 [`docs/appfunctions.md`](docs/appfunctions.md) | AppFunctions（Android 16+）设备端智能体互联协议与自检规范 |
 | 📦 [`docs/import-system.md`](docs/import-system.md) | 教务导入数据流、沙盒脚本规范与适配仓库协同机制 |
