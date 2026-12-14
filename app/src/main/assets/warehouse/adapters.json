@@ -1651,6 +1651,26 @@
    "description": "江苏科技大学正方新一代教务（jwglxt）。入口为官方信息门户（my.just.edu.cn）：统一身份认证登录后进入教务系统，在「信息查询-学生课表查询」页面执行导入；校外由门户自动代理，无需手动记 WebVPN 地址。脚本读取页面上的学年（.xnm）/学期（.xqm）下拉供确认，再自动获取个人课表、校区节次作息与开学日期。"
   },
   {
+   "folder": "JUWP",
+   "adapter_id": "JUWP_01",
+   "adapter_name": "江西水利电力大学教务系统",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "juwp.js",
+   "import_url": "https://jiaowu.juwp.edu.cn:81/sso.jsp",
+   "maintainer": "江西水利电力大学校学生会",
+   "description": "江西水利电力大学强智教务系统适配（统一身份认证登录），支持自动获取学期列表、开学日期与总周数"
+  },
+  {
+   "folder": "JUWP",
+   "adapter_id": "JUWP_02",
+   "adapter_name": "江西水利电力大学教务系统(直连登录)",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "juwp.js",
+   "import_url": "http://jiaowu.juwp.edu.cn:8080/jsxsd/",
+   "maintainer": "江西水利电力大学校学生会",
+   "description": "江西水利电力大学强智教务系统适配（教务独立账号直连登录），支持自动获取学期列表、开学日期与总周数"
+  },
+  {
    "folder": "JXFU",
    "adapter_id": "JXFU_01",
    "adapter_name": "江西飞行学院适配教务",
