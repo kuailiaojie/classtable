@@ -3041,6 +3041,16 @@
    "description": "适配成都银杏酒店管理学院智慧教务系统。使用须知：请先登录再进入个人课表查询界面，然后按照流程即可导入当前课表。请注意！暂不适配调课补课，请及时关注教务系统按时修改"
   },
   {
+   "folder": "YZNU",
+   "adapter_id": "YZNU_01",
+   "adapter_name": "长江师范学院教学一体化服务平台",
+   "category": "BACHELOR_AND_ASSOCIATE",
+   "asset_js_path": "yznu_01.js",
+   "import_url": "https://jwxt.yznu.edu.cn/jsxsd/framework/xsMain.jsp",
+   "maintainer": "RunRunxka",
+   "description": "登录教务系统后即可点击导入，选择学期，自动获取全部周次和开学日期。将替换目标课表的配置、作息和全部课程。"
+  },
+  {
    "folder": "YZPC",
    "adapter_id": "YZPC_01",
    "adapter_name": "扬州职业技术大学教务系统",
